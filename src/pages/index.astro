@@ -1,0 +1,30 @@
+---
+/**
+ * Única página del sitio. Sólo compone las secciones en orden;
+ * todo el contenido vive en src/datos y toda la presentación en los componentes.
+ */
+import Navegacion from '@componentes/Navegacion.astro';
+import PieDePagina from '@componentes/PieDePagina.astro';
+import ModalProyecto from '@componentes/modal/ModalProyecto.astro';
+import Contacto from '@componentes/secciones/Contacto.astro';
+import Portada from '@componentes/secciones/Portada.astro';
+import Proyectos from '@componentes/secciones/Proyectos.astro';
+import QueConstruyo from '@componentes/secciones/QueConstruyo.astro';
+import SobreMi from '@componentes/secciones/SobreMi.astro';
+import Base from '../layouts/Base.astro';
+---
+
+<Base>
+  <Navegacion />
+
+  <main id="contenido">
+    <Portada />
+    <Proyectos />
+    <QueConstruyo />
+    <SobreMi />
+    <Contacto />
+  </main>
+
+  <PieDePagina />
+  <ModalProyecto />
+</Base>

@@ -1,0 +1,234 @@
+---
+/**
+ * Portada: nombre, propuesta de valor y la lista "¿Qué necesitas construir?".
+ *
+ * La lista está redactada desde el problema del cliente y cada entrada abre
+ * el modal del proyecto que le sirve de ejemplo.
+ */
+import { Image } from 'astro:assets';
+
+import { necesidades } from '@datos/proyectos';
+import { sitio } from '@datos/sitio';
+import { stickers } from '@datos/stickers';
+---
+
+<section id="top" class="portada">
+  <div class="contenedor portada__rejilla">
+    <div>
+      <p class="pastilla portada__aviso">
+        <span class="punto late" aria-hidden="true"></span>
+        <span>{sitio.disponibilidad} — {sitio.anio}</span>
+      </p>
+
+      <h1 class="portada__nombre">
+        Kevin<br />Guerrero<span class="portada__punto">.</span>
+      </h1>
+
+      <p class="portada__descriptores">
+        {
+          sitio.descriptores.map((texto, indice) => (
+            <>
+              {indice > 0 && <span aria-hidden="true">/</span>}
+              <span>{texto}</span>
+            </>
+          ))
+        }
+      </p>
+
+      <p class="portada__intro">
+        Construyo aplicaciones, APIs e infraestructura para convertir problemas complejos
+        en sistemas simples. <strong>No solamente escribo código: construyo sistemas.</strong>
+      </p>
+
+      <div class="portada__acciones">
+        <a class="boton boton--solido" href="#proyectos">Ver el trabajo →</a>
+        <a class="boton boton--contorno" href="#contacto">Hablemos</a>
+      </div>
+    </div>
+
+    <div class="portada__columna">
+      <div class="portada__sticker" aria-hidden="true">
+        <Image
+          src={stickers.pulgar}
+          alt=""
+          widths={[124, 248]}
+          sizes="clamp(84px, 9vw, 124px)"
+          class="flota"
+          loading="eager"
+        />
+      </div>
+
+      <div class="panel">
+        <p class="panel__cabecera">
+          <span>¿Qué necesitas construir?</span>
+          <span class="portada__pista">Elige y mira un ejemplo</span>
+        </p>
+
+        <ul class="portada__lista">
+          {
+            necesidades.map((necesidad) => (
+              <li>
+                <button type="button" class="portada__opcion" data-abrir={necesidad.proyecto}>
+                  <span class="portada__opcion-texto">
+                    <span class="portada__opcion-titulo">{necesidad.titulo}</span>
+                    <span class="portada__opcion-detalle">{necesidad.detalle}</span>
+                  </span>
+                  <span class="portada__flecha" aria-hidden="true">→</span>
+                </button>
+              </li>
+            ))
+          }
+        </ul>
+
+        <p class="panel__pie">
+          Si no sabes por dónde empezar, escríbeme y lo definimos juntos.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .portada {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: clamp(124px, 16vh, 158px) var(--margen-lateral) clamp(56px, 8vh, 96px);
+  }
+
+  .portada__rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: clamp(44px, 7vw, 96px);
+    align-items: center;
+  }
+
+  .portada__aviso {
+    margin-bottom: clamp(28px, 5vh, 52px);
+  }
+
+  .portada__nombre {
+    font-size: clamp(48px, 9vw, 132px);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-weight: 500;
+    color: var(--tinta);
+  }
+
+  .portada__punto {
+    color: var(--acento);
+  }
+
+  .portada__descriptores {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 16px;
+    margin-top: clamp(20px, 3vh, 30px);
+    font-family: var(--fuente-etiqueta);
+    font-size: clamp(11px, 1vw, 12px);
+    letter-spacing: 0.005em;
+    color: var(--tinta-etiqueta);
+  }
+
+  .portada__intro {
+    max-width: 48ch;
+    margin-top: clamp(28px, 4vh, 40px);
+    font-size: clamp(17px, 1.5vw, 21px);
+    line-height: 1.6;
+    color: var(--tinta-cuerpo);
+    text-wrap: pretty;
+  }
+
+  /* La segunda frase se destaca en tinta plena, no con negrita tipográfica. */
+  .portada__intro strong {
+    color: var(--tinta);
+    font-weight: inherit;
+  }
+
+  .portada__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: clamp(28px, 4vh, 40px);
+  }
+
+  .portada__columna {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .portada__sticker {
+    align-self: flex-end;
+    width: clamp(84px, 9vw, 124px);
+    margin-bottom: -6px;
+    pointer-events: none;
+  }
+
+  .portada__sticker :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .portada__pista {
+    color: var(--acento);
+  }
+
+  .portada__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Botón, no div: así la lista se recorre con tabulador y responde a Enter. */
+  .portada__opcion {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 14px;
+    align-items: center;
+    width: 100%;
+    padding: 16px 0;
+    border: 0;
+    border-top: 1px solid var(--borde-fila);
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: opacity var(--transicion-color);
+  }
+
+  .portada__lista li:last-child .portada__opcion {
+    border-bottom: 1px solid var(--borde-fila);
+  }
+
+  .portada__opcion:hover {
+    opacity: 0.62;
+  }
+
+  .portada__opcion-texto {
+    display: block;
+  }
+
+  .portada__opcion-titulo {
+    display: block;
+    font-size: clamp(16px, 1.4vw, 19px);
+    letter-spacing: -0.015em;
+  }
+
+  .portada__opcion-detalle {
+    display: block;
+    font-family: var(--fuente-etiqueta);
+    font-size: 13px;
+    color: var(--tinta-etiqueta);
+    margin-top: 5px;
+  }
+
+  .portada__flecha {
+    font-size: 15px;
+    color: var(--acento);
+  }
+</style>

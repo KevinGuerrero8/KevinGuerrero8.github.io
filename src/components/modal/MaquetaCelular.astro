@@ -1,0 +1,203 @@
+---
+/**
+ * Marco de celular con la conversación de ejemplo del bot de WhatsApp.
+ *
+ * Los globos llevan `data-chat` con el paso en el que aparecen: el módulo
+ * `datosVivos` los va mostrando para que la conversación se sienta viva.
+ */
+import { Image } from 'astro:assets';
+
+import { stickers } from '@datos/stickers';
+---
+
+<div class="celular">
+  <div class="celular__pantalla">
+    <div class="celular__notch" aria-hidden="true"><span></span></div>
+
+    <div class="celular__cabecera">
+      <Image src={stickers.sonrisa} alt="" widths={[26, 52]} sizes="26px" class="celular__avatar" />
+      <div>
+        <p class="celular__nombre">Asistente del negocio</p>
+        <p class="celular__estado">en línea</p>
+      </div>
+    </div>
+
+    <div class="celular__conversacion">
+      <p class="globo globo--entrante">¿Tienen disponible el pedido 2291?</p>
+      <p class="globo globo--saliente" data-chat="1" hidden>
+        Sí. Está en preparación y sale hoy antes de las 5 p.m.
+      </p>
+      <p class="globo globo--entrante" data-chat="2" hidden>Perfecto, mándame la factura.</p>
+      <p class="globo globo--saliente" data-chat="3" hidden>
+        Listo, la envié a tu correo registrado.
+      </p>
+      <p class="celular__escribiendo" data-escribiendo>
+        escribiendo<span class="parpadea">…</span>
+      </p>
+
+      <div class="celular__etiquetas">
+        <span>intención: estado_pedido</span>
+        <span>confianza <span data-vivo="confianza">94</span>%</span>
+      </div>
+    </div>
+
+    <div class="celular__entrada">
+      <span class="celular__campo">Escribe un mensaje</span>
+      <span class="celular__enviar" aria-hidden="true">↑</span>
+    </div>
+  </div>
+</div>
+
+<style>
+  .celular {
+    flex: none;
+    width: 268px;
+    max-width: 100%;
+    border-radius: 34px;
+    border: 1px solid var(--borde-maqueta);
+    background: var(--fondo);
+    padding: 9px;
+    box-shadow: var(--sombra-celular);
+  }
+
+  .celular__pantalla {
+    border-radius: 26px;
+    overflow: hidden;
+    background: var(--fondo-fila);
+    height: 500px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .celular__notch {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 9px 0 4px;
+  }
+
+  .celular__notch span {
+    display: block;
+    width: 52px;
+    height: 5px;
+    border-radius: var(--radio-pastilla);
+    background: var(--barra-celular);
+  }
+
+  .celular__cabecera {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 12px;
+    background: var(--fondo);
+    border-bottom: 1px solid var(--borde-suave);
+  }
+
+  .celular__cabecera :global(.celular__avatar) {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--acento-suave);
+    object-fit: cover;
+  }
+
+  .celular__nombre {
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+
+  .celular__estado {
+    font-family: var(--fuente-etiqueta);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--acento);
+  }
+
+  .celular__conversacion {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    overflow: hidden;
+  }
+
+  .globo {
+    max-width: 82%;
+    padding: 9px 11px;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+
+  .globo--entrante {
+    align-self: flex-start;
+    background: var(--fondo);
+    border: 1px solid var(--borde-suave);
+    border-radius: 14px 14px 14px 4px;
+    color: var(--tinta-media);
+  }
+
+  .globo--saliente {
+    align-self: flex-end;
+    background: var(--acento);
+    border-radius: 14px 14px 4px 14px;
+    color: var(--fondo);
+  }
+
+  .celular__escribiendo {
+    align-self: flex-end;
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    color: var(--acento);
+  }
+
+  .celular__etiquetas {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    font-family: var(--fuente-etiqueta);
+    font-size: 9px;
+    letter-spacing: 0.005em;
+    color: var(--tinta-etiqueta);
+  }
+
+  /* Hijo directo: si fuera un selector descendente también pintaría de
+     pastilla el <span> anidado que lleva el valor de confianza. */
+  .celular__etiquetas > span {
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-pastilla);
+    padding: 4px 8px;
+    background: var(--fondo);
+  }
+
+  .celular__entrada {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    background: var(--fondo);
+    border-top: 1px solid var(--borde-suave);
+  }
+
+  .celular__campo {
+    flex: 1;
+    background: var(--fondo-chip);
+    border-radius: var(--radio-pastilla);
+    padding: 7px 10px;
+    font-size: 13px;
+    color: var(--tinta-suave);
+  }
+
+  .celular__enviar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--acento);
+    color: var(--fondo);
+    font-size: 13px;
+  }
+</style>

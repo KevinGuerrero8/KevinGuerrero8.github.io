@@ -1,0 +1,117 @@
+---
+/**
+ * Demo del proyecto "Infraestructura": uso de CPU por servidor y la salida
+ * de un despliegue con contenedores.
+ */
+const servidores = [
+  { id: 'web', nombre: 'web-01', inicial: 34 },
+  { id: 'api', nombre: 'api-01', inicial: 47 },
+  { id: 'db', nombre: 'db-01', inicial: 26 },
+];
+---
+
+<div class="infraestructura">
+  <p class="infraestructura__titulo">Infraestructura en producción</p>
+
+  <div class="infraestructura__servidores">
+    {
+      servidores.map((servidor) => (
+        <div class="servidor">
+          <span class="servidor__nombre">{servidor.nombre}</span>
+          <span class="servidor__riel">
+            <i data-cpu={servidor.id} style={`width: ${servidor.inicial}%`} />
+          </span>
+          <span class="servidor__lectura">
+            cpu <span data-vivo={`cpu-${servidor.id}`}>{servidor.inicial}</span>%
+          </span>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="terminal">
+    <p class="terminal__comando">$ docker compose up -d</p>
+    <p>✓ nginx · api · worker · postgres</p>
+    <!-- En una sola línea a propósito: al partirla, el compilador colapsa el
+         salto y se pierde el espacio que separa el guion del estado. -->
+    <p class="terminal__estado">despliegue #<span data-vivo="compilacion">214</span> — <span data-vivo="estadoDespliegue">estable</span><span class="parpadea">_</span></p>
+  </div>
+</div>
+
+<style>
+  .infraestructura {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .infraestructura__titulo {
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .infraestructura__servidores {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .servidor {
+    border: 1px solid var(--borde-suave);
+    border-radius: var(--radio-s);
+    padding: 14px;
+  }
+
+  .servidor__nombre {
+    display: block;
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.005em;
+    color: var(--tinta-suave);
+    margin-bottom: 10px;
+  }
+
+  .servidor__riel {
+    display: block;
+    height: 5px;
+    border-radius: var(--radio-pastilla);
+    background: var(--fondo-barra);
+    overflow: hidden;
+  }
+
+  .servidor__riel i {
+    display: block;
+    height: 5px;
+    border-radius: var(--radio-pastilla);
+    background: var(--acento);
+    transition: width 0.8s ease;
+  }
+
+  .servidor__lectura {
+    display: block;
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    color: var(--tinta-etiqueta);
+    margin-top: 9px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .terminal {
+    border: 1px solid var(--borde-suave);
+    border-radius: var(--radio-s);
+    background: var(--fondo-terminal);
+    padding: 16px;
+    font-family: var(--fuente-etiqueta);
+    font-size: 13px;
+    color: var(--tinta-terminal);
+    line-height: 2;
+  }
+
+  .terminal__comando {
+    color: var(--acento-terminal);
+  }
+
+  .terminal__estado {
+    color: var(--tinta-suave);
+  }
+</style>

@@ -1,0 +1,115 @@
+---
+/**
+ * Demo del proyecto "Integraciones": tabla de registros viajando entre
+ * sistemas, con el estado de cada uno rotando en el cliente.
+ */
+const registros = [
+  { nombre: 'Factura FV-8841', origen: 'ERP' },
+  { nombre: 'Cliente AC-2291', origen: 'CRM' },
+  { nombre: 'Inventario SKU-40', origen: 'Bodega' },
+  { nombre: 'Pago PG-1102', origen: 'Pasarela' },
+];
+---
+
+<div class="sincronizacion">
+  <p class="sincronizacion__titulo">Sincronización entre sistemas</p>
+
+  <div class="tabla">
+    <div class="tabla__fila tabla__fila--cabecera">
+      <span>Registro</span><span>Origen</span><span>Estado</span>
+    </div>
+
+    {
+      registros.map((registro, indice) => (
+        <div class="tabla__fila">
+          <span>{registro.nombre}</span>
+          <span class="tabla__origen">{registro.origen}</span>
+          <span class="tabla__estado" data-fila={indice} data-estado="sincronizado">
+            sincronizado
+          </span>
+        </div>
+      ))
+    }
+  </div>
+
+  <div class="sincronizacion__consola">
+    <p class="sincronizacion__ruta">POST /api/v1/sync</p>
+    <!-- Igual que arriba: en una línea para no perder los espacios
+         alrededor del separador. -->
+    <p>respuesta <span data-vivo="estadoApi">200 OK</span> · <span data-vivo="latenciaApi">84</span> ms</p>
+  </div>
+</div>
+
+<style>
+  .sincronizacion {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sincronizacion__titulo {
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .tabla {
+    border: 1px solid var(--borde-suave);
+    border-radius: var(--radio-s);
+    overflow: hidden;
+  }
+
+  .tabla__fila {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    gap: 10px;
+    padding: 13px 14px;
+    border-bottom: 1px solid var(--borde-tabla);
+    font-size: 14px;
+    color: var(--tinta-media);
+  }
+
+  .tabla__fila:last-child {
+    border-bottom: 0;
+  }
+
+  .tabla__fila--cabecera {
+    padding: 10px 14px;
+    background: var(--fondo-panel);
+    border-bottom: 1px solid var(--borde-suave);
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.005em;
+    color: var(--tinta-suave);
+  }
+
+  .tabla__origen {
+    color: var(--tinta-etiqueta);
+  }
+
+  .tabla__estado {
+    font-family: var(--fuente-etiqueta);
+    font-size: 13px;
+    transition: color var(--transicion-color);
+  }
+
+  /* El color comunica el estado sin depender de leer el texto. */
+  .tabla__estado[data-estado='sincronizado'] { color: var(--acento); }
+  .tabla__estado[data-estado='sincronizando'] { color: var(--tinta-media); }
+  .tabla__estado[data-estado='cola'] { color: var(--tinta-tenue); }
+
+  .sincronizacion__consola {
+    border: 1px solid var(--borde-suave);
+    border-radius: var(--radio-s);
+    background: var(--fondo-panel);
+    padding: 14px;
+    font-family: var(--fuente-etiqueta);
+    font-size: 13px;
+    color: var(--tinta-suave);
+    line-height: 1.9;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sincronizacion__ruta {
+    color: var(--acento);
+  }
+</style>

@@ -1,0 +1,196 @@
+---
+/**
+ * "Sobre mí": panel de stickers a un lado, cita y biografía al otro.
+ */
+import { Image } from 'astro:assets';
+
+import { perfil } from '@datos/sitio';
+import { stickerPrincipal, stickers, stickersReaccion } from '@datos/stickers';
+
+/*
+ * La cita lleva una parte en color de acento. Se parte aquí, en el servidor,
+ * en vez de dejar HTML incrustado en el archivo de datos.
+ */
+const [antes, despues] = perfil.cita.split(perfil.citaResaltada);
+---
+
+<section id="sobre-mi" class="seccion">
+  <div class="contenedor sobre-mi__rejilla">
+    <div data-revelar>
+      <p class="etiqueta sobre-mi__rotulo">Sobre mí</p>
+
+      <figure class="sobre-mi__panel">
+        <Image
+          src={stickers[stickerPrincipal]}
+          alt="Ilustración de Kevin Guerrero trabajando con un portátil"
+          widths={[280, 560]}
+          sizes="clamp(180px, 22vw, 280px)"
+          class="sobre-mi__sticker flota-lento"
+        />
+        <figcaption class="sobre-mi__firma">kevin.sticker</figcaption>
+      </figure>
+
+      <ul class="sobre-mi__reacciones">
+        {
+          stickersReaccion.map((reaccion) => (
+            <li class="sobre-mi__reaccion">
+              <Image src={stickers[reaccion.sticker]} alt="" widths={[56, 112]} sizes="56px" />
+              <span>{reaccion.texto}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div data-revelar style="--retraso: 0.1s">
+      <blockquote class="sobre-mi__cita">
+        “{antes}<span class="sobre-mi__resaltado">{perfil.citaResaltada}</span>{despues}”
+      </blockquote>
+
+      {perfil.parrafos.map((parrafo) => <p class="sobre-mi__parrafo">{parrafo}</p>)}
+
+      <dl class="sobre-mi__fichas">
+        {
+          perfil.fichas.map((ficha) => (
+            <div class="sobre-mi__ficha">
+              <dt class="sobre-mi__ficha-etiqueta">{ficha.etiqueta}</dt>
+              <dd class="sobre-mi__ficha-valor">{ficha.valor}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .sobre-mi__rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: clamp(36px, 6vw, 88px);
+    align-items: start;
+  }
+
+  .sobre-mi__rotulo {
+    margin-bottom: 26px;
+  }
+
+  .sobre-mi__panel {
+    position: relative;
+    margin: 0;
+    border-radius: var(--radio-xxl);
+    background: var(--fondo-destacado);
+    border: 1px solid var(--borde-destacado);
+    padding: clamp(28px, 4vw, 44px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 300px;
+  }
+
+  .sobre-mi__panel :global(.sobre-mi__sticker) {
+    display: block;
+    width: clamp(180px, 22vw, 280px);
+    height: auto;
+  }
+
+  .sobre-mi__firma {
+    position: absolute;
+    bottom: 16px;
+    left: 20px;
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.005em;
+    color: var(--tinta-etiqueta);
+  }
+
+  .sobre-mi__reacciones {
+    display: flex;
+    gap: 14px;
+    margin: 20px 0 0;
+    padding: 0;
+    flex-wrap: wrap;
+    list-style: none;
+  }
+
+  .sobre-mi__reaccion {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 96px;
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--tinta-suave);
+    text-align: center;
+  }
+
+  .sobre-mi__reaccion :global(img) {
+    width: 56px;
+    height: auto;
+  }
+
+  .sobre-mi__cita {
+    margin-bottom: clamp(28px, 4vh, 40px);
+    font-size: clamp(24px, 3.2vw, 42px);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  .sobre-mi__resaltado {
+    color: var(--acento);
+  }
+
+  .sobre-mi__parrafo {
+    margin-bottom: 20px;
+    font-size: clamp(16px, 1.3vw, 18px);
+    line-height: 1.7;
+    color: var(--tinta-cuerpo);
+    max-width: 56ch;
+  }
+
+  .sobre-mi__parrafo:last-of-type {
+    margin-bottom: 36px;
+  }
+
+  /*
+   * Rejilla fija de dos columnas en vez de auto-fit: con `minmax(150px,1fr)`
+   * las cuatro fichas caían 3 + 1 y dejaban una huérfana en la segunda fila.
+   * Dos columnas reparten 2 + 2 y dejan sitio para que "Sistemas · APIs · Nube"
+   * quepa en una sola línea.
+   */
+  .sobre-mi__fichas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 0;
+  }
+
+  @media (max-width: 380px) {
+    .sobre-mi__fichas {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sobre-mi__ficha {
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-m);
+    padding: 18px;
+  }
+
+  .sobre-mi__ficha-etiqueta {
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.005em;
+    color: var(--tinta-suave);
+    margin-bottom: 8px;
+  }
+
+  .sobre-mi__ficha-valor {
+    margin: 0;
+    font-size: 15px;
+  }
+</style>

@@ -1,0 +1,157 @@
+---
+/**
+ * Lista de proyectos. Cada fila abre el modal con su maqueta correspondiente.
+ */
+import { proyectos } from '@datos/proyectos';
+
+/* El contador se calcula, no se escribe a mano: si se añade un proyecto, cuadra solo. */
+const total = String(proyectos.length).padStart(2, '0');
+---
+
+<section id="proyectos" class="seccion">
+  <div class="contenedor">
+    <header class="cabecera-seccion" data-revelar>
+      <div>
+        <h2 class="titulo-seccion">Proyectos seleccionados</h2>
+        <p class="proyectos__subtitulo">
+          Haz clic en un proyecto para verlo funcionando en su dispositivo.
+        </p>
+      </div>
+      <span class="etiqueta">{total} casos</span>
+    </header>
+
+    <ul class="proyectos__lista">
+      {
+        proyectos.map((proyecto, indice) => (
+          <li>
+            <button
+              type="button"
+              class="proyectos__fila"
+              data-abrir={proyecto.id}
+              data-revelar
+              style={`--retraso: ${indice * 0.05}s`}
+            >
+              <span class="proyectos__numero">{proyecto.numero}</span>
+
+              <span class="proyectos__cuerpo">
+                <span class="proyectos__encabezado">
+                  <span class="proyectos__titulo">{proyecto.titulo}</span>
+                  <span class="proyectos__insignia">{proyecto.plataforma}</span>
+                </span>
+                <span class="proyectos__descripcion">{proyecto.descripcion}</span>
+              </span>
+
+              <span class="proyectos__accion" aria-hidden="true">↗</span>
+            </button>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .proyectos__subtitulo {
+    margin-top: 12px;
+    color: var(--tinta-suave);
+    font-size: clamp(15px, 1.2vw, 17px);
+  }
+
+  .proyectos__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .proyectos__fila {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: clamp(14px, 3vw, 40px);
+    align-items: center;
+    width: 100%;
+    padding: clamp(22px, 3vh, 34px) clamp(4px, 1vw, 14px);
+    border: 0;
+    border-top: 1px solid var(--borde);
+    border-radius: var(--radio-m);
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  /* Se añade al listado de transiciones que ya trae [data-revelar]. */
+  .proyectos__fila {
+    transition:
+      opacity var(--transicion-revelado) ease var(--retraso, 0s),
+      transform var(--transicion-revelado) var(--curva) var(--retraso, 0s),
+      background var(--transicion-color);
+  }
+
+  .proyectos__lista li:last-child .proyectos__fila {
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .proyectos__fila:hover {
+    background: var(--fondo-fila);
+  }
+
+  .proyectos__numero {
+    font-family: var(--fuente-etiqueta);
+    font-size: 13px;
+    color: var(--acento);
+  }
+
+  .proyectos__cuerpo {
+    display: block;
+  }
+
+  .proyectos__encabezado {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .proyectos__titulo {
+    font-size: clamp(21px, 3vw, 38px);
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  .proyectos__insignia {
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    color: var(--acento);
+    background: var(--acento-suave);
+    border-radius: var(--radio-pastilla);
+    padding: 5px 10px;
+  }
+
+  .proyectos__descripcion {
+    display: block;
+    margin-top: 10px;
+    max-width: 58ch;
+    color: var(--tinta-suave);
+    font-size: clamp(14px, 1.1vw, 16px);
+    line-height: 1.55;
+  }
+
+  .proyectos__accion {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--borde-boton);
+    color: var(--acento);
+    font-size: 16px;
+    transition: border-color var(--transicion-color);
+  }
+
+  .proyectos__fila:hover .proyectos__accion {
+    border-color: var(--acento);
+  }
+</style>

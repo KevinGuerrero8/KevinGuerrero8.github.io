@@ -1,0 +1,118 @@
+---
+/**
+ * Marco de navegador de escritorio. La demo concreta llega por el slot.
+ */
+interface Props {
+  url: string;
+}
+
+const { url } = Astro.props;
+---
+
+<div class="navegador">
+  <div class="navegador__barra">
+    <span class="navegador__semaforo" aria-hidden="true">
+      <i></i><i></i><i class="navegador__semaforo--activo"></i>
+    </span>
+    <span class="navegador__url">{url}</span>
+    <span class="navegador__vivo">
+      <i class="navegador__punto late" aria-hidden="true"></i>en vivo
+    </span>
+  </div>
+
+  <div class="navegador__lienzo">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .navegador {
+    flex: 1;
+    max-width: 660px;
+    border-radius: var(--radio-m);
+    border: 1px solid var(--borde-maqueta);
+    background: var(--fondo);
+    overflow: hidden;
+    box-shadow: var(--sombra-navegador);
+  }
+
+  .navegador__barra {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--borde-suave);
+    background: var(--fondo-panel);
+  }
+
+  .navegador__semaforo {
+    display: flex;
+    gap: 5px;
+  }
+
+  .navegador__semaforo i {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--punto-apagado);
+  }
+
+  .navegador__semaforo--activo {
+    background: var(--acento) !important;
+  }
+
+  .navegador__url {
+    flex: 1;
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    color: var(--tinta-etiqueta);
+    background: var(--fondo-chip);
+    border-radius: var(--radio-pastilla);
+    padding: 5px 10px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .navegador__vivo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.005em;
+    color: var(--acento);
+    white-space: nowrap;
+  }
+
+  .navegador__punto {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--acento);
+    animation-duration: 1.5s;
+  }
+
+  .navegador__lienzo {
+    padding: clamp(14px, 2vw, 22px);
+    min-height: 300px;
+  }
+
+  /*
+   * Por debajo de este ancho el marco se encogía hasta recortar la rejilla de
+   * indicadores y la tabla: quedaba media palabra por celda. Se fija un ancho
+   * mínimo legible y es el contenedor del modal el que se desplaza en
+   * horizontal (ahí tiene overflow-x: auto).
+   *
+   * La regla vive aquí y no en ModalProyecto porque Astro encapsula los
+   * estilos por componente: un selector escrito allí no alcanzaría a .navegador.
+   */
+  @media (max-width: 900px) {
+    .navegador {
+      flex: none;
+      min-width: 520px;
+    }
+  }
+</style>

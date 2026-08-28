@@ -1,0 +1,120 @@
+---
+/**
+ * Demo del proyecto "Aplicaciones web": un panel interno con indicadores
+ * y una gráfica de barras que se mueve mientras el modal está abierto.
+ */
+const barrasIniciales = [42, 55, 38, 64, 49, 72];
+---
+
+<div class="operaciones">
+  <div class="operaciones__titulo">
+    <span>Panel de operaciones</span>
+    <span class="operaciones__marca">
+      actualizado <span data-vivo="reloj">--:--:--</span>
+    </span>
+  </div>
+
+  <div class="operaciones__indicadores">
+    <div class="indicador">
+      <span class="indicador__etiqueta">Pedidos hoy</span>
+      <span class="indicador__valor indicador__valor--acento" data-vivo="kpiPedidos">128</span>
+    </div>
+    <div class="indicador">
+      <span class="indicador__etiqueta">En proceso</span>
+      <span class="indicador__valor" data-vivo="kpiProceso">12</span>
+    </div>
+    <div class="indicador">
+      <span class="indicador__etiqueta">Tiempo medio</span>
+      <span class="indicador__valor"><span data-vivo="kpiTiempo">1.2</span>s</span>
+    </div>
+  </div>
+
+  <div class="operaciones__grafica" role="img" aria-label="Gráfica de actividad de las últimas seis horas">
+    {
+      barrasIniciales.map((alto, indice) => (
+        <i data-barra={indice} style={`height: ${alto}%`} />
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .operaciones {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .operaciones__titulo {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+
+  .operaciones__marca {
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    color: var(--tinta-suave);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .operaciones__indicadores {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+
+  .indicador {
+    border: 1px solid var(--borde-suave);
+    border-radius: var(--radio-s);
+    padding: 14px;
+  }
+
+  .indicador__etiqueta {
+    display: block;
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.005em;
+    color: var(--tinta-suave);
+    margin-bottom: 8px;
+  }
+
+  .indicador__valor {
+    display: block;
+    font-size: 24px;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .indicador__valor--acento {
+    color: var(--acento);
+  }
+
+  .operaciones__grafica {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    height: 130px;
+    border-bottom: 1px solid var(--borde-suave);
+    padding-bottom: 2px;
+  }
+
+  .operaciones__grafica i {
+    display: block;
+    flex: 1;
+    border-radius: 6px 6px 0 0;
+    transition: height 0.7s var(--curva);
+  }
+
+  /* Degradado de intensidad de izquierda a derecha: la barra más reciente
+     es la que lleva el color de acento pleno. */
+  .operaciones__grafica i:nth-child(1) { background: var(--barra-1); }
+  .operaciones__grafica i:nth-child(2) { background: var(--barra-2); }
+  .operaciones__grafica i:nth-child(3) { background: var(--barra-3); }
+  .operaciones__grafica i:nth-child(4) { background: var(--barra-4); }
+  .operaciones__grafica i:nth-child(5) { background: var(--barra-5); }
+  .operaciones__grafica i:nth-child(6) { background: var(--barra-6); }
+</style>

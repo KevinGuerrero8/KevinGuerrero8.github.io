@@ -1,0 +1,349 @@
+---
+/**
+ * Modal de detalle de proyecto.
+ *
+ * Se apoya en <dialog> nativo: el navegador se encarga del atrapado de foco,
+ * del cierre con Escape y del fondo inerte. Sólo hay que decidir qué panel
+ * mostrar, y de eso se ocupa el módulo `modal`.
+ *
+ * Los cuatro paneles se renderizan en el servidor y se ocultan con `hidden`,
+ * en vez de inyectarse desde JavaScript. Así el contenido de los proyectos
+ * existe en el HTML —lo ve un buscador y sobrevive sin JS— y el módulo del
+ * cliente se limita a alternar visibilidad.
+ */
+import { proyectos } from '@datos/proyectos';
+import { sitio } from '@datos/sitio';
+
+import MaquetaCelular from './MaquetaCelular.astro';
+import MaquetaNavegador from './MaquetaNavegador.astro';
+import PanelInfraestructura from './demos/PanelInfraestructura.astro';
+import PanelOperaciones from './demos/PanelOperaciones.astro';
+import TablaSincronizacion from './demos/TablaSincronizacion.astro';
+
+const rotuloDispositivo = {
+  celular: 'Mockup de celular',
+  escritorio: 'Mockup de computador',
+} as const;
+---
+
+<dialog class="modal" data-modal aria-label="Detalle del proyecto">
+  <div class="modal__caja">
+    <!--
+      `autofocus` fija dónde aterriza el foco al abrir. Sin él, Chrome elige el
+      primer descendiente enfocable, y como .modal__caja tiene overflow:auto el
+      navegador la considera enfocable cuando hay scroll: el anillo de foco
+      acababa rodeando el modal entero.
+    -->
+    <button type="button" class="modal__cerrar" data-cerrar aria-label="Cerrar" autofocus>✕</button>
+
+    {
+      proyectos.map((proyecto) => (
+        <article class="modal__panel" data-panel={proyecto.id} hidden>
+          <header class="modal__cabecera">
+            <p class="modal__meta">
+              <span class="modal__numero">{proyecto.numero}</span>
+              <span class="modal__guion" aria-hidden="true">
+                —
+              </span>
+              <span>{rotuloDispositivo[proyecto.dispositivo]}</span>
+            </p>
+            <h3 class="modal__titulo" id={`modal-titulo-${proyecto.id}`}>
+              {proyecto.titulo}
+            </h3>
+          </header>
+
+          <div class="modal__cuerpo" data-dispositivo={proyecto.dispositivo}>
+            <div class="modal__maqueta">
+              {proyecto.demo === 'chat' ? (
+                <MaquetaCelular />
+              ) : (
+                <MaquetaNavegador url={proyecto.url}>
+                  {proyecto.demo === 'panel' && <PanelOperaciones />}
+                  {proyecto.demo === 'sincronizacion' && <TablaSincronizacion />}
+                  {proyecto.demo === 'infraestructura' && <PanelInfraestructura />}
+                </MaquetaNavegador>
+              )}
+            </div>
+
+            <div class="modal__ficha">
+              <p class="modal__resumen">{proyecto.descripcion}</p>
+
+              <div>
+                <p class="modal__rotulo">Problema</p>
+                <p class="modal__texto">{proyecto.problema}</p>
+              </div>
+              <div>
+                <p class="modal__rotulo">Solución</p>
+                <p class="modal__texto">{proyecto.solucion}</p>
+              </div>
+              <div>
+                <p class="modal__rotulo">Mi rol</p>
+                <p class="modal__texto">{proyecto.rol}</p>
+              </div>
+
+              <ul class="modal__stack">
+                {proyecto.stack.map((tecnologia) => (
+                  <li>{tecnologia}</li>
+                ))}
+              </ul>
+
+              <div class="modal__pie">
+                <a href={`mailto:${sitio.contacto.correo}`}>Pedir demo real →</a>
+                <span>interfaz ilustrativa</span>
+              </div>
+            </div>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+</dialog>
+
+<style>
+  /* --- Contenedor -------------------------------------------------------- */
+
+  .modal {
+    /* Se anulan los estilos por defecto del agente de usuario. */
+    margin: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    max-width: min(1120px, 100% - clamp(24px, 6vw, 80px));
+    max-height: 92svh;
+    overflow: visible;
+    color: var(--tinta);
+
+    opacity: 0;
+    transform: scale(0.955) translateY(14px);
+    transition:
+      opacity 0.34s ease,
+      transform 0.44s var(--curva-modal),
+      overlay 0.34s allow-discrete,
+      display 0.34s allow-discrete;
+  }
+
+  .modal[open] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Estado del que parte la animación de apertura. */
+  @starting-style {
+    .modal[open] {
+      opacity: 0;
+      transform: scale(0.955) translateY(14px);
+    }
+  }
+
+  .modal::backdrop {
+    background: var(--velo);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    transition:
+      opacity 0.3s ease,
+      overlay 0.3s allow-discrete,
+      display 0.3s allow-discrete;
+  }
+
+  .modal[open]::backdrop {
+    opacity: 1;
+  }
+
+  @starting-style {
+    .modal[open]::backdrop {
+      opacity: 0;
+    }
+  }
+
+  .modal__caja {
+    position: relative;
+    background: var(--fondo);
+    border-radius: var(--radio-xxl);
+    border: 1px solid var(--borde);
+    box-shadow: var(--sombra-modal);
+    padding: clamp(20px, 3vw, 40px);
+    max-height: 92svh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .modal__cerrar {
+    position: absolute;
+    top: clamp(20px, 3vw, 40px);
+    right: clamp(20px, 3vw, 40px);
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 1px solid var(--borde-boton);
+    background: var(--fondo);
+    color: var(--tinta);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    transition:
+      border-color var(--transicion-color),
+      color var(--transicion-color);
+  }
+
+  .modal__cerrar:hover {
+    border-color: var(--acento);
+    color: var(--acento);
+  }
+
+  /* --- Cabecera ---------------------------------------------------------- */
+
+  .modal__cabecera {
+    /* Deja libre la esquina donde vive el botón de cerrar. */
+    padding-right: 62px;
+    margin-bottom: clamp(20px, 3vh, 32px);
+  }
+
+  .modal__meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.005em;
+    color: var(--tinta-etiqueta);
+    margin-bottom: 14px;
+  }
+
+  .modal__numero {
+    color: var(--acento);
+  }
+
+  .modal__guion {
+    color: var(--borde-boton);
+  }
+
+  .modal__titulo {
+    font-size: clamp(22px, 3vw, 38px);
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    max-width: 24ch;
+    line-height: 1.1;
+  }
+
+  /* --- Cuerpo ------------------------------------------------------------ */
+
+  .modal__cuerpo {
+    display: grid;
+    gap: clamp(24px, 3vw, 44px);
+    align-items: start;
+  }
+
+  /* El reparto cambia según el dispositivo: la maqueta de escritorio pide
+     más ancho, la de celular deja más sitio a la ficha de texto. */
+  .modal__cuerpo[data-dispositivo='escritorio'] {
+    grid-template-columns: minmax(320px, 1.25fr) minmax(260px, 0.9fr);
+  }
+
+  .modal__cuerpo[data-dispositivo='celular'] {
+    grid-template-columns: minmax(260px, 0.85fr) minmax(280px, 1fr);
+  }
+
+  .modal__maqueta {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(14px, 2vw, 26px);
+    background: var(--fondo-maqueta);
+    border: 1px solid var(--borde-maqueta-suave);
+    border-radius: var(--radio-xl);
+    padding: clamp(18px, 2.4vw, 32px);
+    min-height: 340px;
+  }
+
+  .modal__ficha {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .modal__resumen {
+    font-size: clamp(15px, 1.3vw, 17px);
+    line-height: 1.65;
+    color: var(--tinta-cuerpo);
+  }
+
+  .modal__rotulo {
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.005em;
+    color: var(--tinta-suave);
+    margin-bottom: 8px;
+  }
+
+  .modal__texto {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--tinta-media);
+  }
+
+  .modal__stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .modal__stack li {
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    color: var(--tinta-etiqueta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-pastilla);
+    padding: 6px 11px;
+  }
+
+  .modal__pie {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-top: 1px solid var(--borde-suave);
+    padding-top: 18px;
+    font-family: var(--fuente-etiqueta);
+    font-size: 13px;
+    letter-spacing: 0.005em;
+  }
+
+  .modal__pie span {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--tinta-etiqueta);
+  }
+
+  /* --- Adaptación a pantallas estrechas ---------------------------------- */
+
+  /*
+   * Por debajo de este ancho las dos columnas no caben sin encoger la maqueta
+   * hasta hacerla ilegible, así que se apilan y la maqueta pasa arriba.
+   */
+  @media (max-width: 900px) {
+    .modal__cuerpo[data-dispositivo='escritorio'],
+    .modal__cuerpo[data-dispositivo='celular'] {
+      grid-template-columns: 1fr;
+    }
+
+    .modal__maqueta {
+      min-height: 0;
+      /* La maqueta se desplaza en horizontal dentro de su marco antes que
+         romper el ancho de la página. `overflow-x: auto` además anula el
+         tamaño mínimo automático del elemento de rejilla, que si no impediría
+         que la columna bajara del ancho del contenido. */
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      justify-content: flex-start;
+      padding: clamp(14px, 3vw, 24px);
+    }
+
+  }
+</style>

@@ -1,0 +1,31 @@
+---
+/**
+ * Pinta un texto que mezcla partes fijas con valores que se actualizan solos.
+ *
+ * Recibe una plantilla como `rest · webhooks · {latenciaApi} ms` y emite el
+ * texto plano más un <span data-vivo="latenciaApi"> por cada marcador. El
+ * módulo `datosVivos` rellena esos huecos en el cliente.
+ *
+ * Se renderiza con un valor inicial para que el HTML estático ya sea legible
+ * sin JavaScript, en vez de mostrar un hueco vacío.
+ */
+import { partirPlantilla } from '@datos/capacidades';
+import { valoresIniciales } from '@datos/valoresVivos';
+
+interface Props {
+  plantilla: string;
+}
+
+const { plantilla } = Astro.props;
+const fragmentos = partirPlantilla(plantilla);
+---
+
+{
+  fragmentos.map((fragmento) =>
+    'texto' in fragmento ? (
+      fragmento.texto
+    ) : (
+      <span data-vivo={fragmento.vivo}>{valoresIniciales[fragmento.vivo] ?? '—'}</span>
+    ),
+  )
+}

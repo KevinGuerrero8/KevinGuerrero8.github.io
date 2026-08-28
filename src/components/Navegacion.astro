@@ -1,0 +1,105 @@
+---
+/**
+ * Barra de navegación fija.
+ *
+ * Los enlaces de sección llevan `data-nav` para que el módulo `navActivo`
+ * marque cuál está en pantalla sin tener que buscarlos por href.
+ */
+import { navegacion, sitio } from '@datos/sitio';
+---
+
+<nav class="nav" aria-label="Navegación principal">
+  <a class="nav__marca" href="#top">
+    <span class="nav__punto" aria-hidden="true"></span>
+    <span>{sitio.nombre}</span>
+  </a>
+
+  <div class="nav__enlaces">
+    {
+      navegacion.map((entrada) => (
+        <a class="nav__enlace" href={`#${entrada.id}`} data-nav={entrada.id}>
+          {entrada.texto}
+        </a>
+      ))
+    }
+    <a class="nav__contacto" href="#contacto">Contacto</a>
+  </div>
+</nav>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px var(--margen-lateral);
+    background: rgb(255 255 255 / 82%);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--borde-suave);
+  }
+
+  .nav__marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--tinta);
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.005em;
+  }
+
+  .nav__punto {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--acento);
+  }
+
+  .nav__enlaces {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 2.4vw, 30px);
+    font-family: var(--fuente-etiqueta);
+    font-size: 15px;
+    letter-spacing: -0.005em;
+  }
+
+  .nav__enlace {
+    color: var(--tinta-etiqueta);
+  }
+
+  .nav__enlace:hover,
+  /* El módulo navActivo pone este atributo en la sección visible. */
+  .nav__enlace[data-activo] {
+    color: var(--acento);
+  }
+
+  .nav__contacto {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--fondo);
+    background: var(--tinta);
+    padding: 10px 18px;
+    border-radius: var(--radio-pastilla);
+    font-size: 14px;
+    transition: background var(--transicion-color);
+  }
+
+  .nav__contacto:hover {
+    background: var(--acento);
+    color: var(--fondo);
+  }
+
+  /* En pantallas estrechas sólo quedan la marca y el botón de contacto:
+     los enlaces de sección se alcanzan haciendo scroll. */
+  @media (max-width: 640px) {
+    .nav__enlace {
+      display: none;
+    }
+  }
+</style>

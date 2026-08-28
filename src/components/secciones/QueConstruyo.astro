@@ -1,0 +1,212 @@
+---
+/**
+ * "Qué construyo": rejilla de capacidades y el bloque técnico del stack.
+ *
+ * Las capas del stack se resaltan en ciclo automático; el ciclo se detiene
+ * cuando el puntero entra en la lista (módulo `capasStack`).
+ */
+import { capacidades, capas } from '@datos/capacidades';
+import TextoVivo from '@componentes/ui/TextoVivo.astro';
+
+const totalCapacidades = String(capacidades.length).padStart(2, '0');
+const totalCapas = String(capas.length).padStart(2, '0');
+---
+
+<section id="construyo" class="seccion construyo">
+  <div class="contenedor">
+    <header class="cabecera-seccion" data-revelar>
+      <h2 class="titulo-seccion">Qué construyo</h2>
+      <span class="etiqueta">{totalCapacidades} capacidades</span>
+    </header>
+
+    <ul class="construyo__rejilla">
+      {
+        capacidades.map((capacidad, indice) => (
+          <li
+            class="construyo__tarjeta"
+            data-revelar
+            style={`--retraso: ${indice * 0.05}s`}
+          >
+            <span class="construyo__numero">{capacidad.numero}</span>
+            <h3 class="construyo__titulo">{capacidad.titulo}</h3>
+            <p class="construyo__descripcion">{capacidad.descripcion}</p>
+            <p class="construyo__pie">
+              <TextoVivo plantilla={capacidad.pie} />
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="construyo__stack" data-revelar>
+      <div class="cabecera-seccion construyo__stack-cabecera">
+        <h3 class="construyo__stack-titulo">Con qué lo construyo</h3>
+        <span class="etiqueta">Detalle técnico, por si te interesa</span>
+      </div>
+
+      <div class="panel">
+        <p class="panel__cabecera construyo__stack-meta">
+          <span>arquitectura.stack</span>
+          <span class="construyo__stack-indice" data-capa-etiqueta>
+            capa 01 / {totalCapas}
+          </span>
+        </p>
+
+        <ul class="construyo__capas" data-capas>
+          {
+            capas.map((capa, indice) => (
+              <li class="construyo__capa" data-capa={indice} data-activa={indice === 0}>
+                <span class="construyo__capa-punto" aria-hidden="true" />
+                <span>
+                  <span class="construyo__capa-titulo">{capa.titulo}</span>
+                  <span class="construyo__capa-tecnologias">{capa.tecnologias}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <p class="panel__pie">Cada capa es una decisión de diseño</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .construyo {
+    background: var(--fondo-alterno);
+  }
+
+  .construyo__rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: clamp(12px, 1.4vw, 18px);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .construyo__tarjeta {
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-l);
+    padding: clamp(20px, 2.2vw, 28px);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 190px;
+    transition:
+      opacity var(--transicion-revelado) ease var(--retraso, 0s),
+      transform var(--transicion-revelado) var(--curva) var(--retraso, 0s),
+      border-color var(--transicion-color);
+  }
+
+  .construyo__tarjeta:hover {
+    border-color: var(--acento);
+  }
+
+  .construyo__numero {
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--tinta-suave);
+  }
+
+  .construyo__titulo {
+    font-size: clamp(18px, 1.6vw, 22px);
+    letter-spacing: -0.02em;
+    font-weight: 400;
+  }
+
+  .construyo__descripcion {
+    color: var(--tinta-suave);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .construyo__pie {
+    margin-top: auto;
+    font-family: var(--fuente-etiqueta);
+    font-size: 13px;
+    color: var(--acento);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .construyo__stack {
+    margin-top: clamp(28px, 4vh, 44px);
+  }
+
+  .construyo__stack-cabecera {
+    margin-bottom: 16px;
+  }
+
+  .construyo__stack-titulo {
+    font-size: clamp(20px, 2vw, 28px);
+    letter-spacing: -0.025em;
+    font-weight: 500;
+  }
+
+  .construyo__stack-meta {
+    font-size: 12px;
+    letter-spacing: 0.005em;
+  }
+
+  .construyo__stack-indice {
+    color: var(--acento);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .construyo__capas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .construyo__capa {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 14px;
+    align-items: baseline;
+    padding: 14px 0;
+    border-top: 1px solid var(--borde-fila);
+  }
+
+  .construyo__capas li:last-child {
+    border-bottom: 1px solid var(--borde-fila);
+  }
+
+  .construyo__capa-punto {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-top: 6px;
+    background: var(--borde-boton);
+    transition: background var(--transicion-color);
+  }
+
+  .construyo__capa-titulo {
+    display: block;
+    font-size: clamp(16px, 1.4vw, 19px);
+    letter-spacing: -0.015em;
+    color: var(--tinta-suave);
+    transition: color var(--transicion-color);
+  }
+
+  .construyo__capa-tecnologias {
+    display: block;
+    font-family: var(--fuente-etiqueta);
+    font-size: 13px;
+    color: var(--tinta-etiqueta);
+    margin-top: 5px;
+  }
+
+  /* Estado que va rotando: lo escribe el módulo capasStack. */
+  .construyo__capa[data-activa='true'] .construyo__capa-punto {
+    background: var(--acento);
+  }
+
+  .construyo__capa[data-activa='true'] .construyo__capa-titulo {
+    color: var(--tinta);
+  }
+</style>

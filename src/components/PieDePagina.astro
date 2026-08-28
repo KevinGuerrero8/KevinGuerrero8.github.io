@@ -1,0 +1,51 @@
+---
+/**
+ * Pie de página. El reloj muestra la hora de Bogotá y lo actualiza
+ * el módulo `reloj` cada segundo.
+ */
+import { sitio } from '@datos/sitio';
+---
+
+<footer class="pie">
+  <div class="contenedor pie__fila">
+    <span>© {sitio.anio} {sitio.nombre}</span>
+    <span>Diseñado y construido desde Bogotá</span>
+    <span class="pie__reloj">
+      BOG <time data-vivo="reloj">--:--:--</time>
+    </span>
+    <a class="pie__arriba" href="#top">Volver arriba ↑</a>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    padding: 24px var(--margen-lateral) 34px;
+    border-top: 1px solid var(--borde-suave);
+  }
+
+  .pie__fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    align-items: center;
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.005em;
+    color: var(--tinta-suave);
+  }
+
+  .pie__reloj {
+    color: var(--tinta-etiqueta);
+    /* Ancho estable: sin esto la fila se mueve cada vez que cambia un dígito. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  .pie__arriba {
+    margin-left: auto;
+    color: var(--tinta-etiqueta);
+  }
+
+  .pie__arriba:hover {
+    color: var(--acento);
+  }
+</style>

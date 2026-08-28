@@ -1,0 +1,89 @@
+---
+/**
+ * Cierre del sitio: la pregunta grande, el correo y los enlaces.
+ */
+import { Image } from 'astro:assets';
+
+import { redes, sitio } from '@datos/sitio';
+import { stickers } from '@datos/stickers';
+
+const { correo } = sitio.contacto;
+---
+
+<section id="contacto" class="seccion contacto">
+  <div class="contenedor" data-revelar>
+    <p class="etiqueta contacto__rotulo">Contacto</p>
+
+    <h2 class="contacto__titulo">¿Tienes un problema que valga la pena resolver?</h2>
+
+    <a class="contacto__correo" href={`mailto:${correo}`}>{correo}</a>
+
+    <div class="contacto__enlaces">
+      {
+        redes.map((red) => (
+          <a class="boton boton--contorno" href={red.url} rel="me noopener" target="_blank">
+            {red.nombre} ↗
+          </a>
+        ))
+      }
+      <a class="boton boton--solido" href={`mailto:${correo}`}>Escríbeme →</a>
+
+      <Image
+        src={stickers.pulgar}
+        alt=""
+        widths={[64, 128]}
+        sizes="64px"
+        class="contacto__sticker"
+      />
+    </div>
+  </div>
+</section>
+
+<style>
+  .contacto {
+    padding-block: clamp(80px, 13vh, 170px);
+  }
+
+  .contacto__rotulo {
+    margin-bottom: clamp(24px, 4vh, 40px);
+  }
+
+  .contacto__titulo {
+    font-size: clamp(32px, 6.6vw, 100px);
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    font-weight: 500;
+    text-wrap: balance;
+    max-width: 17ch;
+  }
+
+  .contacto__correo {
+    display: inline-block;
+    margin-top: clamp(32px, 5vh, 52px);
+    font-size: clamp(20px, 3vw, 40px);
+    letter-spacing: -0.03em;
+    border-bottom: 1px solid var(--acento-borde);
+    padding-bottom: 6px;
+    /* Los correos largos no deben desbordar en pantallas estrechas. */
+    overflow-wrap: anywhere;
+    transition: border-color var(--transicion-color);
+  }
+
+  .contacto__correo:hover {
+    border-color: var(--tinta);
+  }
+
+  .contacto__enlaces {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: clamp(32px, 5vh, 52px);
+  }
+
+  .contacto__enlaces :global(.contacto__sticker) {
+    width: 64px;
+    height: auto;
+    margin-left: 6px;
+  }
+</style>
