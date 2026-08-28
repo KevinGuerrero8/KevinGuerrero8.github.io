@@ -6,15 +6,23 @@
  * y se propaga a la navegación, el pie de página, el modal y las metaetiquetas.
  */
 
+/*
+ * Nombre y rol salen del objeto porque el título los reutiliza. Escribirlos
+ * dos veces era pedir que se desincronizaran: la pestaña del navegador podía
+ * acabar diciendo un rol distinto del que anuncia la portada.
+ */
+const NOMBRE = 'Kevin Guerrero';
+const ROL = 'Desarrollador de software';
+
 export const sitio = {
-  nombre: 'Kevin Guerrero',
-  rol: 'Ingeniero de software',
+  nombre: NOMBRE,
+  rol: ROL,
   ciudad: 'Bogotá, CO',
   zonaHoraria: 'America/Bogota',
   idioma: 'es-CO',
 
   /** Se usa en <title>, Open Graph y el aviso de disponibilidad de la portada. */
-  titulo: 'Kevin Guerrero — Ingeniero de software',
+  titulo: `${NOMBRE} — ${ROL}`,
   descripcion:
     'Construyo aplicaciones, APIs e infraestructura para convertir problemas complejos en sistemas simples.',
 
@@ -28,7 +36,7 @@ export const sitio = {
   },
 
   /** Etiquetas cortas bajo el nombre en la portada. */
-  descriptores: ['Ingeniero de software', 'Constructor de sistemas', 'Bogotá, CO'],
+  descriptores: ['Ingeniero de sistemas', 'Desarrollador de software', 'Bogotá, CO'],
 } as const;
 
 /**
@@ -61,7 +69,7 @@ export const perfil = {
   ],
   fichas: [
     { etiqueta: 'Formación', valor: 'Ingeniería de Sistemas' },
-    { etiqueta: 'Rol', valor: 'Ingeniero de software' },
+    { etiqueta: 'Rol', valor: ROL },
     { etiqueta: 'Enfoque', valor: 'Sistemas · APIs · Nube' },
     { etiqueta: 'Idiomas', valor: 'Español · Inglés' },
   ],

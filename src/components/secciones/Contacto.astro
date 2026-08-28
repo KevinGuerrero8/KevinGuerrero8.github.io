@@ -4,6 +4,7 @@
  */
 import { Image } from 'astro:assets';
 
+import FlechaExterna from '@componentes/ui/FlechaExterna.astro';
 import { redes, sitio } from '@datos/sitio';
 import { stickers } from '@datos/stickers';
 
@@ -22,19 +23,22 @@ const { correo } = sitio.contacto;
       {
         redes.map((red) => (
           <a class="boton boton--contorno" href={red.url} rel="me noopener" target="_blank">
-            {red.nombre} ↗
+            {red.nombre}
+            <FlechaExterna />
           </a>
         ))
       }
       <a class="boton boton--solido" href={`mailto:${correo}`}>Escríbeme →</a>
 
-      <Image
-        src={stickers.pulgar}
-        alt=""
-        widths={[64, 128]}
-        sizes="64px"
-        class="contacto__sticker"
-      />
+      <span class="contacto__adorno">
+        <Image
+          src={stickers.pulgar}
+          alt=""
+          widths={[64, 128]}
+          sizes="64px"
+          class="contacto__sticker"
+        />
+      </span>
     </div>
   </div>
 </section>
@@ -49,7 +53,9 @@ const { correo } = sitio.contacto;
   }
 
   .contacto__titulo {
-    font-size: clamp(32px, 6.6vw, 100px);
+    /* Es el cierre del sitio y la última cosa que se lee antes del correo:
+       a 32 px no pesaba lo suficiente en pantalla pequeña. */
+    font-size: clamp(40px, 9vw, 100px);
     line-height: 0.95;
     letter-spacing: -0.04em;
     font-weight: 500;
@@ -81,9 +87,27 @@ const { correo } = sitio.contacto;
     margin-top: clamp(32px, 5vh, 52px);
   }
 
-  .contacto__enlaces :global(.contacto__sticker) {
+  .contacto__adorno {
+    display: inline-flex;
+    margin-left: 6px;
+  }
+
+  .contacto__adorno :global(.contacto__sticker) {
     width: 64px;
     height: auto;
-    margin-left: 6px;
+  }
+
+  /*
+   * En móvil los botones se reparten en dos filas y el sticker acababa pegado
+   * al de "Escríbeme", como si fuera parte del botón. El salto se fuerza desde
+   * el contenedor y no desde la imagen: poniéndole `flex-basis: 100%` a un
+   * <img> con `height: auto`, lo que se estira es la propia ilustración.
+   */
+  @media (max-width: 640px) {
+    .contacto__adorno {
+      flex-basis: 100%;
+      margin-left: 0;
+      margin-top: 4px;
+    }
   }
 </style>
