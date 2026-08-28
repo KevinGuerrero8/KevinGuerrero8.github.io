@@ -1,0 +1,34 @@
+---
+/**
+ * Flecha diagonal para los enlaces que sacan al visitante del sitio.
+ *
+ * Va dibujada como SVG y no como el carácter “↗” (U+2197) porque iOS lo
+ * considera emoji y lo pinta como un cuadro azul: rompe la tipografía del
+ * botón y desentona con el resto del sitio. Un trazo propio se ve igual en
+ * todas partes y hereda color y grosor del texto que lo rodea.
+ */
+---
+
+<svg
+  class="flecha"
+  viewBox="0 0 12 12"
+  width="12"
+  height="12"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.6"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path d="M3.6 8.4 8.4 3.6" />
+  <path d="M4.6 3.6h3.8v3.8" />
+</svg>
+
+<style>
+  .flecha {
+    display: inline-block;
+    flex: none;
+    vertical-align: -1px;
+  }
+</style>
