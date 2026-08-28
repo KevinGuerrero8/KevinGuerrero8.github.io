@@ -108,7 +108,13 @@ import { stickers } from '@datos/stickers';
   }
 
   .portada__nombre {
-    font-size: clamp(48px, 9vw, 132px);
+    /*
+     * El mínimo manda en móvil: con 9vw, a 375 px salían 34 px y el clamp caía
+     * al suelo de 48 px, que para el elemento principal de la portada se veía
+     * pequeño. 64 px es lo máximo que admite "Guerrero." en una línea sin
+     * desbordar el ancho de un iPhone.
+     */
+    font-size: clamp(64px, 15vw, 132px);
     line-height: 0.9;
     letter-spacing: -0.04em;
     font-weight: 500;

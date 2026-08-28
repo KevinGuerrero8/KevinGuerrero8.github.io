@@ -41,7 +41,7 @@ const total = String(proyectos.length).padStart(2, '0');
                 <span class="proyectos__descripcion">{proyecto.descripcion}</span>
               </span>
 
-              <span class="proyectos__accion" aria-hidden="true">↗</span>
+              <span class="proyectos__accion" aria-hidden="true">→</span>
             </button>
           </li>
         ))
@@ -66,6 +66,13 @@ const total = String(proyectos.length).padStart(2, '0');
   .proyectos__fila {
     display: grid;
     grid-template-columns: auto 1fr auto;
+    /*
+     * Obligatorio, no decorativo: los hijos llevan `grid-area` con nombre para
+     * poder recolocarse en móvil. Sin declarar aquí las áreas, el navegador
+     * interpreta esos nombres como líneas inexistentes y coloca todo en pistas
+     * implícitas — la fila se desarma.
+     */
+    grid-template-areas: 'numero cuerpo accion';
     gap: clamp(14px, 3vw, 40px);
     align-items: center;
     width: 100%;
@@ -97,12 +104,14 @@ const total = String(proyectos.length).padStart(2, '0');
   }
 
   .proyectos__numero {
+    grid-area: numero;
     font-family: var(--fuente-etiqueta);
     font-size: 13px;
     color: var(--acento);
   }
 
   .proyectos__cuerpo {
+    grid-area: cuerpo;
     display: block;
   }
 
@@ -139,6 +148,7 @@ const total = String(proyectos.length).padStart(2, '0');
   }
 
   .proyectos__accion {
+    grid-area: accion;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -153,5 +163,61 @@ const total = String(proyectos.length).padStart(2, '0');
 
   .proyectos__fila:hover .proyectos__accion {
     border-color: var(--acento);
+  }
+
+  /*
+   * En móvil las tres columnas no funcionan: el número queda flotando a media
+   * altura de un bloque alto, la insignia se cae de línea y el círculo se
+   * aplasta contra el borde. Se reordena en dos filas — número y flecha arriba,
+   * texto debajo a todo el ancho — que es como se lee de forma natural.
+   */
+  @media (max-width: 640px) {
+    .proyectos__fila {
+      grid-template-columns: auto 1fr;
+      grid-template-areas:
+        'numero accion'
+        'cuerpo cuerpo';
+      align-items: center;
+      gap: 12px;
+      padding: 24px 4px;
+    }
+
+    .proyectos__accion {
+      justify-self: end;
+      width: 36px;
+      height: 36px;
+      font-size: 14px;
+    }
+
+    .proyectos__titulo {
+      /* Los títulos son largos ("Kelly — bot de WhatsApp y backoffice") y a
+         21 px partían en tres líneas dejando huérfanas. */
+      font-size: 20px;
+      line-height: 1.2;
+    }
+
+    .proyectos__descripcion {
+      margin-top: 8px;
+      font-size: 14px;
+    }
+
+    /*
+     * La insignia fluye con el texto del título en vez de ser un elemento flex
+     * aparte: si cabe, se queda al final de la última línea; si no, baja como
+     * bajaría una palabra más. Antes, al ser flex, saltaba siempre de línea y
+     * dejaba un renglón suelto con dos palabras.
+     */
+    .proyectos__encabezado {
+      display: block;
+    }
+
+    .proyectos__titulo {
+      display: inline;
+    }
+
+    .proyectos__insignia {
+      margin-left: 8px;
+      white-space: nowrap;
+    }
   }
 </style>

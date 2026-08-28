@@ -133,7 +133,9 @@ const [antes, despues] = perfil.cita.split(perfil.citaResaltada);
 
   .sobre-mi__cita {
     margin-bottom: clamp(28px, 4vh, 40px);
-    font-size: clamp(24px, 3.2vw, 42px);
+    /* Sube el mínimo: es la frase que define el tono de la sección y a 24 px
+       competía en tamaño con los párrafos que tiene debajo. */
+    font-size: clamp(30px, 5vw, 42px);
     line-height: 1.15;
     letter-spacing: -0.03em;
     font-weight: 500;
