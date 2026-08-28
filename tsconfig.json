@@ -1,0 +1,17 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*.ts", "**/*.astro"],
+  "exclude": ["dist", "node_modules"],
+  "compilerOptions": {
+    "strictNullChecks": true,
+    "allowJs": true,
+    "baseUrl": ".",
+    "paths": {
+      "@datos/*": ["src/datos/*"],
+      "@componentes/*": ["src/components/*"],
+      "@estilos/*": ["src/estilos/*"],
+      "@interaccion/*": ["src/interaccion/*"],
+      "@assets/*": ["src/assets/*"]
+    }
+  }
+}

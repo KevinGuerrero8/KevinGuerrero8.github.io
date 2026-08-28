@@ -1,0 +1,19 @@
+# dependencias
+node_modules/
+
+# salida del build
+dist/
+.astro/
+
+# entorno
+.env
+.env.production
+.env.local
+
+# sistema operativo / editores
+.DS_Store
+*.log
+npm-debug.log*
+.vscode/*
+!.vscode/extensions.json
+.idea/
