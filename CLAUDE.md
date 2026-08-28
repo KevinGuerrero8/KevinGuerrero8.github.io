@@ -93,11 +93,66 @@ Alias de importación definidos en `tsconfig.json`: `@datos/*`, `@componentes/*`
 - **Los estilos de un componente no alcanzan al marcado de otro.** Una regla
   para `.navegador` escrita en `ModalProyecto.astro` no aplica: va en
   `MaquetaNavegador.astro`. Si de verdad hace falta cruzar el límite, `:global()`.
+- **El recambio en caliente de `astro dev` se queda atascado con los estilos.**
+  Tras muchas ediciones seguidas de un mismo componente, el navegador puede
+  quedarse con CSS viejo: se vio un modal roto en localhost:4321 mientras el
+  build salía correcto a todos los anchos. Se comprueba leyendo el valor
+  calculado (`getComputedStyle(el).gridTemplateAreas` devolvía `none`), y se
+  arregla con `npx astro dev stop`, borrar `.astro` y `node_modules/.vite`, y
+  arrancar de nuevo. **Antes de perseguir un fallo visual que sólo aparece en
+  dev, comprobarlo contra `npm run build && npm run preview`.**
+- **`grid-area` con nombre exige `grid-template-areas` en TODOS los anchos.**
+  Si un hijo lleva `grid-area: numero` y el contenedor sólo define
+  `grid-template-columns`, el navegador toma ese nombre por una línea que no
+  existe y coloca el elemento en una pista implícita: la rejilla se desarma sin
+  dar ningún error. Pasó al preparar `.proyectos__fila` para móvil — se
+  declararon las áreas en la media query y se olvidaron en escritorio.
 - **Selectores descendentes sobre `span`.** `.celular__etiquetas span` alcanzaba
   también el `<span data-vivo>` anidado y le pintaba su propia pastilla. Usar
   hijo directo (`> span`) en contenedores que llevan valores animados dentro.
+- **iOS pinta “↗” (U+2197) como emoji**: un cuadro azul que rompe la tipografía
+  del botón. Sólo se ve en un móvil real, no en el navegador de escritorio. Por
+  eso los enlaces externos usan `src/components/ui/FlechaExterna.astro`, que es
+  un SVG. La flecha simple “→” (U+2192) no tiene versión emoji y sí se puede
+  escribir como carácter — es la que usan la portada y las filas de proyectos.
+- **Los `clamp()` de tipografía se resolvían al mínimo en móvil.** Con
+  `clamp(48px, 9vw, 132px)`, a 375 px el término medio da 34 px y manda el
+  suelo. Al ajustar tamaños para móvil hay que tocar el **primer** valor, no el
+  del medio. Afecta al nombre de la portada, la cita de "Sobre mí" y el titular
+  de contacto.
+- **`flex-basis: 100%` sobre un `<img>` lo estira**, no sólo lo empuja de línea.
+  Para forzar un salto en una fila flex, el `flex-basis` va en un contenedor y
+  la imagen conserva su ancho dentro.
 - **npm 11 bloquea los scripts de instalación.** `package.json` declara
   `allowScripts` para `esbuild` y `fsevents`; sin eso `npm ci` avisa en CI.
+
+## Móvil
+
+El diseño de partida sólo definía escritorio; lo de móvil se ajustó contra un
+iPhone real. Decisiones que conviene no deshacer:
+
+- Las filas de **Proyectos** cambian a dos filas por debajo de 640 px (número y
+  flecha arriba, texto a todo el ancho debajo). Con las tres columnas del
+  escritorio, el número quedaba flotando a media altura y el círculo aplastado.
+- La insignia ("En vivo") fluye **dentro del texto** del título en móvil
+  (`display: inline`), no como elemento flex: si no, saltaba siempre de línea y
+  dejaba un renglón suelto de dos palabras.
+- La navegación esconde los enlaces de sección por debajo de 640 px y deja sólo
+  la marca y el botón de contacto.
+- **En el modal, el resumen sube por encima de la maqueta** (`grid-template-areas`
+  en `ModalProyecto.astro`). Con la maqueta primero se abría la ficha, se veía
+  una imagen grande y nada indicaba que debajo hubiera texto.
+- **El ancho mínimo de 520 px del marco de navegador es sólo para las maquetas
+  dibujadas**, cuyas rejillas de 3 columnas se recortan al encoger. Las capturas
+  van sin él (`.navegador--ajustado`): son imágenes y escalan enteras, así que
+  no hay que arrastrar el dedo para ver algo que cabía.
+- **La maqueta de celular baja a 430 px de alto en móvil.** El valor sale de
+  medir la conversación completa (406 px en el paso con los cuatro mensajes);
+  por debajo se recortarían globos. La altura es fija a propósito: con
+  `height: auto` el teléfono crecería con cada mensaje de la animación.
+- **Pendiente**: en 04 y 05 la maqueta dibujada aún se arrastra en horizontal
+  dentro de su marco. Con el texto arriba ya no es lo primero que estorba, pero
+  la tabla sigue sin caber en una pantalla de teléfono.
 
 ## Despliegue
 
@@ -122,16 +177,54 @@ y se renderiza a mano con Chrome (comando en el README). Si cambian el nombre, e
 rol o la frase de la portada, hay que regenerarla — si no, la tarjeta y el sitio
 dicen cosas distintas.
 
+## Estado de los proyectos
+
+Los dos primeros son casos reales, con enlace comprobable y la insignia "En
+vivo". Los dos últimos siguen siendo categorías heredadas del diseño de partida:
+
+| # | Proyecto | Real | Enlace |
+|---|---|---|---|
+| 01 | Kelly — tienda online | sí | kellycol.com |
+| 02 | Kelly — bot de WhatsApp y backoffice | sí | — (sin URL pública) |
+| 03 | DomiCity — sitio web corporativo | sí | domicity.com.co |
+| 04 | Integraciones de sistemas empresariales | no, es una categoría | — |
+| 05 | Infraestructura y despliegue en la nube | no, es una categoría | — |
+
+Kelly va partido en dos entradas a propósito: la tienda y el sistema que la
+atiende demuestran cosas distintas, y juntas hacían una ficha demasiado densa.
+
+La conversación del bot de Kelly usa prenda y precio del catálogo público
+(Vestido Sia, $125.000) y un número de pedido inventado. **Nunca meter datos de
+una clienta real**: los `comprobantes/` de Kelly son pagos de terceros.
+
+DomiCity es **sólo el sitio web**. El agente conversacional todavía está en
+desarrollo: no se menciona en ninguna parte hasta que esté en producción.
+
+El tipo de demo `'captura'` pinta imágenes reales del sitio dentro del marco de
+navegador, a sangre y sin relleno, y quita el aviso de "interfaz ilustrativa"
+—no hay nada que matizar sobre algo real—. `maqueta.capturas` acepta **varias**,
+que se apilan sin separación para leerse como la misma página al bajar: la
+tienda usa portada + rejilla de producto.
+
+Las capturas se registran en `src/datos/capturas.ts` y **sólo pueden ser de
+páginas públicas**. Se generan apuntando Chrome headless a la URL con
+`--window-size=1280,660`. Para una franja interior de la página: capturar largo
+(p. ej. 1280x2600) y recortar con un HTML envoltorio que posicione la imagen con
+`margin-top` negativo dentro de un div de 1280x660, y volver a capturar — no hay
+PIL ni ImageMagick en esta máquina, y el `--cropOffset` de `sips` recorta desde
+el centro, no desde la esquina.
+
 ## Pendiente
 
-- **Los proyectos son categorías, no casos reales.** Los cuatro describen tipos
-  de trabajo ("Aplicaciones web", "Integraciones de sistemas") en lugar de
-  clientes concretos, y las maquetas van etiquetadas como "interfaz ilustrativa".
-  Viene así del diseño. Si se cambian por casos reales, tocar
-  `src/datos/proyectos.ts`; el resto se adapta solo.
-- **Las URLs de las maquetas son ficticias** (`app.kevinguerrero.dev/panel` y
-  similares, en `src/datos/proyectos.ts`). Es un dominio que no está registrado:
-  salen dentro de la barra del navegador de mentira, no son enlaces.
+- **El agente conversacional de DomiCity está en desarrollo.** Cuando salga a
+  producción, se le puede dar entrada propia o ampliar la de DomiCity.
+- **04 y 05 siguen siendo categorías.** Ahora que 01 y 02 son casos reales, el
+  contraste se nota. GymTrack (Expo + Supabase) es el candidato natural para
+  uno de los dos huecos.
+- **Falta el número de demo del bot.** El campo `demoWhatsapp` ya existe en
+  `Proyecto` y el modal pinta el botón "Escríbele al bot" en cuanto se rellene.
+  Tiene que apuntar a una **instancia de pruebas**, jamás al WhatsApp de
+  producción de Kelly: al otro lado hay clientas reales.
 - **El modal no funciona sin JavaScript.** El resto de la página sí.
 
 ## Origen
