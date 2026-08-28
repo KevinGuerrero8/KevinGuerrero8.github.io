@@ -1,0 +1,91 @@
+/**
+ * Tokens de diseño.
+ *
+ * Todos los colores, tamaños y curvas del diseño viven aquí como variables CSS.
+ * Los componentes nunca escriben un hexadecimal a mano: así cambiar el acento
+ * es tocar una línea, y no buscar #1E6DF0 en veinte archivos.
+ */
+
+:root {
+  /* ---- Identidad ------------------------------------------------------- */
+  --acento: #1e6df0;
+  --acento-suave: #eef4ff;
+  --acento-seleccion: #d9e6ff;
+  --acento-borde: #bfd5fa;
+  --acento-terminal: #7fb2ff;
+
+  /* ---- Superficies ----------------------------------------------------- */
+  --fondo: #ffffff;
+  --fondo-alterno: #f8fafc;
+  --fondo-panel: #fafbfd;
+  --fondo-maqueta: #f5f8fc;
+  --fondo-chip: #f2f5f9;
+  --fondo-destacado: #f1f6ff;
+  --fondo-barra: #edf1f7;
+  --fondo-fila: #f7f9fc;
+  --fondo-terminal: #0f1115;
+
+  /* ---- Tinta ----------------------------------------------------------- */
+  --tinta: #101318;
+  --tinta-cuerpo: #4a515c;
+  --tinta-media: #3a414b;
+  --tinta-suave: #6b7280;
+  --tinta-etiqueta: #5b6371;
+  --tinta-tenue: #a6adb8;
+  --tinta-terminal: #a9b4c4;
+
+  /* ---- Bordes ---------------------------------------------------------- */
+  --borde: #e6e9ee;
+  --borde-suave: #edeff3;
+  --borde-fila: #e9ecf1;
+  --borde-boton: #dce0e7;
+  --borde-maqueta: #e1e6ee;
+  --borde-maqueta-suave: #e9eef5;
+  --borde-tabla: #f2f4f8;
+  --borde-destacado: #e2ebfa;
+  --punto-apagado: #e3e7ed;
+  --barra-celular: #dfe4ec;
+
+  /* Degradado de la gráfica de barras del panel de operaciones. */
+  --barra-1: #dce8fb;
+  --barra-2: #cbddfa;
+  --barra-3: #b4cff8;
+  --barra-4: #8fb8f6;
+  --barra-5: #5b94f3;
+  --barra-6: #1e6df0;
+
+  /* ---- Tipografía ------------------------------------------------------ */
+  /* Archivo para títulos y cuerpo; Inter Tight para etiquetas y datos. */
+  --fuente-titulo: 'Archivo Variable', 'Archivo', Helvetica, Arial, sans-serif;
+  --fuente-etiqueta: 'Inter Tight Variable', 'Inter Tight', Helvetica, Arial, sans-serif;
+
+  /* ---- Ritmo y medidas ------------------------------------------------- */
+  --ancho-max: 1280px;
+  --margen-lateral: clamp(16px, 4vw, 56px);
+  --alto-seccion: clamp(72px, 11vh, 140px);
+
+  --radio-s: 12px;
+  --radio-m: 14px;
+  --radio-l: 18px;
+  --radio-xl: 20px;
+  --radio-xxl: 24px;
+  --radio-pastilla: 999px;
+
+  /* ---- Sombras --------------------------------------------------------- */
+  --sombra-modal: 0 40px 90px -40px rgb(16 19 24 / 40%);
+  --sombra-navegador: 0 24px 50px -30px rgb(16 19 24 / 35%);
+  --sombra-celular: 0 26px 50px -28px rgb(16 19 24 / 40%);
+
+  /* ---- Movimiento ------------------------------------------------------ */
+  --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --curva-modal: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transicion-color: 0.3s ease;
+  --transicion-revelado: 0.7s;
+
+  /* Superposición del fondo del modal. */
+  --velo: rgb(16 19 24 / 32%);
+
+  /* El sitio está diseñado solo en claro: se declara para que los controles
+     nativos y las barras de scroll no se pinten en oscuro. */
+  color-scheme: light;
+}
