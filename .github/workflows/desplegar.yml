@@ -1,0 +1,96 @@
+# Publica el sitio en GitHub Pages en cada push a la rama principal.
+#
+# La ruta base se calcula sola porque GitHub Pages sirve en sitios distintos
+# según el repositorio, y equivocarse ahí rompe todos los enlaces a los assets:
+#
+#   - con dominio propio (existe public/CNAME)  →  https://midominio.dev/
+#   - repo llamado <usuario>.github.io          →  https://<usuario>.github.io/
+#   - cualquier otro repo                       →  https://<usuario>.github.io/<repo>/
+#
+# Para pasar a dominio propio basta con crear public/CNAME con el dominio
+# dentro: no hay que tocar este archivo ni astro.config.mjs.
+
+name: Desplegar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  # Permite lanzarlo a mano desde la pestaña Actions.
+  workflow_dispatch:
+
+# Permisos mínimos que necesita la acción de despliegue de Pages.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Un despliegue a la vez. No se cancelan los que ya están en curso para no
+# dejar Pages a medio publicar.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  construir:
+    name: Construir
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v5
+
+      - name: Preparar Node
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Calcular dominio y ruta base
+        id: rutas
+        run: |
+          propietario=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          repo="${{ github.event.repository.name }}"
+
+          if [ -f public/CNAME ]; then
+            dominio=$(tr -d '[:space:]' < public/CNAME)
+            sitio="https://${dominio}"
+            base="/"
+          elif [ "$(echo "$repo" | tr '[:upper:]' '[:lower:]')" = "${propietario}.github.io" ]; then
+            sitio="https://${propietario}.github.io"
+            base="/"
+          else
+            sitio="https://${propietario}.github.io"
+            base="/${repo}/"
+          fi
+
+          echo "sitio=${sitio}" >> "$GITHUB_OUTPUT"
+          echo "base=${base}" >> "$GITHUB_OUTPUT"
+          echo "Publicando en ${sitio}${base}"
+
+      - name: Construir el sitio
+        env:
+          SITE_URL: ${{ steps.rutas.outputs.sitio }}
+          BASE_URL: ${{ steps.rutas.outputs.base }}
+        run: npm run build
+
+      - name: Configurar Pages
+        uses: actions/configure-pages@v5
+
+      - name: Subir el artefacto
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./dist
+
+  desplegar:
+    name: Desplegar
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - name: Publicar en GitHub Pages
+        id: despliegue
+        uses: actions/deploy-pages@v4
