@@ -8,6 +8,13 @@
 import { Image } from 'astro:assets';
 
 import { stickers } from '@datos/stickers';
+
+interface Props {
+  /** Nombre que aparece en la cabecera del chat, como en WhatsApp Business. */
+  negocio?: string;
+}
+
+const { negocio = 'Asistente del negocio' } = Astro.props;
 ---
 
 <div class="celular">
@@ -17,26 +24,32 @@ import { stickers } from '@datos/stickers';
     <div class="celular__cabecera">
       <Image src={stickers.sonrisa} alt="" widths={[26, 52]} sizes="26px" class="celular__avatar" />
       <div>
-        <p class="celular__nombre">Asistente del negocio</p>
+        <p class="celular__nombre">{negocio}</p>
         <p class="celular__estado">en línea</p>
       </div>
     </div>
 
+    <!--
+      Flujo real de la tienda: durante el live de los jueves entran pedidos por
+      WhatsApp y el bot consulta stock, aparta la prenda y genera el cobro.
+      Prenda y precio salen del catálogo público; el número de pedido es
+      inventado y no hay ningún dato de una clienta real.
+    -->
     <div class="celular__conversacion">
-      <p class="globo globo--entrante">¿Tienen disponible el pedido 2291?</p>
+      <p class="globo globo--entrante">Hola! Vi el Vestido Sia en el live, ¿queda talla M?</p>
       <p class="globo globo--saliente" data-chat="1" hidden>
-        Sí. Está en preparación y sale hoy antes de las 5 p.m.
+        ¡Hola! Sí, queda en tono medio. Vestido Sia talla M — $125.000. ¿Te lo aparto?
       </p>
-      <p class="globo globo--entrante" data-chat="2" hidden>Perfecto, mándame la factura.</p>
+      <p class="globo globo--entrante" data-chat="2" hidden>Sí porfa, envío a Bogotá.</p>
       <p class="globo globo--saliente" data-chat="3" hidden>
-        Listo, la envié a tu correo registrado.
+        Listo. Pedido #1482 apartado 30 min. Te paso el link de pago.
       </p>
       <p class="celular__escribiendo" data-escribiendo>
         escribiendo<span class="parpadea">…</span>
       </p>
 
       <div class="celular__etiquetas">
-        <span>intención: estado_pedido</span>
+        <span>intención: apartar_prenda</span>
         <span>confianza <span data-vivo="confianza">94</span>%</span>
       </div>
     </div>
@@ -64,9 +77,25 @@ import { stickers } from '@datos/stickers';
     border-radius: 26px;
     overflow: hidden;
     background: var(--fondo-fila);
+    /*
+     * Altura fija a propósito: la conversación se va escribiendo sola y con
+     * `height: auto` el teléfono crecería con cada mensaje, empujando el texto
+     * de debajo. Fija, el contenido aparece dentro de un marco quieto.
+     */
     height: 500px;
     display: flex;
     flex-direction: column;
+  }
+
+  /*
+   * En móvil se recorta el hueco muerto. 430 px salen de medir la conversación
+   * completa —el paso con los cuatro mensajes visibles ocupa 406 px— más un
+   * margen: por debajo de eso, los últimos globos se recortarían.
+   */
+  @media (max-width: 900px) {
+    .celular__pantalla {
+      height: 430px;
+    }
   }
 
   .celular__notch {

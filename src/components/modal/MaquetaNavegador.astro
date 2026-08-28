@@ -4,12 +4,18 @@
  */
 interface Props {
   url: string;
+  /**
+   * Las maquetas dibujadas necesitan aire alrededor; una captura de un sitio
+   * real tiene que ir a sangre, o parece una imagen pegada dentro del
+   * navegador en vez de la propia página.
+   */
+  relleno?: boolean;
 }
 
-const { url } = Astro.props;
+const { url, relleno = true } = Astro.props;
 ---
 
-<div class="navegador">
+<div class:list={['navegador', !relleno && 'navegador--ajustado']}>
   <div class="navegador__barra">
     <span class="navegador__semaforo" aria-hidden="true">
       <i></i><i></i><i class="navegador__semaforo--activo"></i>
@@ -20,7 +26,7 @@ const { url } = Astro.props;
     </span>
   </div>
 
-  <div class="navegador__lienzo">
+  <div class:list={['navegador__lienzo', !relleno && 'navegador__lienzo--sangre']}>
     <slot />
   </div>
 </div>
@@ -100,19 +106,35 @@ const { url } = Astro.props;
     min-height: 300px;
   }
 
+  .navegador__lienzo--sangre {
+    padding: 0;
+    min-height: 0;
+    /* La captura hereda las esquinas del marco por el overflow del contenedor. */
+    display: flex;
+  }
+
   /*
-   * Por debajo de este ancho el marco se encogía hasta recortar la rejilla de
-   * indicadores y la tabla: quedaba media palabra por celda. Se fija un ancho
-   * mínimo legible y es el contenedor del modal el que se desplaza en
-   * horizontal (ahí tiene overflow-x: auto).
+   * Por debajo de este ancho las maquetas DIBUJADAS se encogen hasta recortar
+   * la rejilla de indicadores y la tabla: queda media palabra por celda. Se les
+   * fija un ancho mínimo legible y es el contenedor del modal el que se
+   * desplaza en horizontal (ahí tiene overflow-x: auto).
+   *
+   * Las capturas quedan fuera a propósito: son imágenes, escalan sin perder
+   * nada, y forzarles ese mínimo obligaba a arrastrar el dedo en horizontal
+   * para ver una foto que cabía entera.
    *
    * La regla vive aquí y no en ModalProyecto porque Astro encapsula los
    * estilos por componente: un selector escrito allí no alcanzaría a .navegador.
    */
   @media (max-width: 900px) {
-    .navegador {
+    .navegador:not(.navegador--ajustado) {
       flex: none;
       min-width: 520px;
+    }
+
+    .navegador--ajustado {
+      min-width: 0;
+      max-width: 100%;
     }
   }
 </style>

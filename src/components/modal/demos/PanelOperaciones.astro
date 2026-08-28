@@ -1,14 +1,28 @@
 ---
 /**
- * Demo del proyecto "Aplicaciones web": un panel interno con indicadores
- * y una gráfica de barras que se mueve mientras el modal está abierto.
+ * Panel interno con indicadores y una gráfica que se mueve mientras el modal
+ * está abierto.
+ *
+ * El título y las etiquetas son propiedades porque el mismo panel sirve para
+ * proyectos distintos: hablar de "pedidos" en un proyecto que es un agente
+ * conversacional descoloca a quien lo lee.
  */
+interface Props {
+  titulo?: string;
+  etiquetas?: readonly [string, string, string];
+}
+
+const {
+  titulo = 'Panel de operaciones',
+  etiquetas = ['Pedidos hoy', 'En proceso', 'Tiempo medio'],
+} = Astro.props;
+
 const barrasIniciales = [42, 55, 38, 64, 49, 72];
 ---
 
 <div class="operaciones">
   <div class="operaciones__titulo">
-    <span>Panel de operaciones</span>
+    <span>{titulo}</span>
     <span class="operaciones__marca">
       actualizado <span data-vivo="reloj">--:--:--</span>
     </span>
@@ -16,15 +30,15 @@ const barrasIniciales = [42, 55, 38, 64, 49, 72];
 
   <div class="operaciones__indicadores">
     <div class="indicador">
-      <span class="indicador__etiqueta">Pedidos hoy</span>
+      <span class="indicador__etiqueta">{etiquetas[0]}</span>
       <span class="indicador__valor indicador__valor--acento" data-vivo="kpiPedidos">128</span>
     </div>
     <div class="indicador">
-      <span class="indicador__etiqueta">En proceso</span>
+      <span class="indicador__etiqueta">{etiquetas[1]}</span>
       <span class="indicador__valor" data-vivo="kpiProceso">12</span>
     </div>
     <div class="indicador">
-      <span class="indicador__etiqueta">Tiempo medio</span>
+      <span class="indicador__etiqueta">{etiquetas[2]}</span>
       <span class="indicador__valor"><span data-vivo="kpiTiempo">1.2</span>s</span>
     </div>
   </div>

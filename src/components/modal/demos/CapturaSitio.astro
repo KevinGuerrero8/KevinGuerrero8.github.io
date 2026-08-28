@@ -1,0 +1,56 @@
+---
+/**
+ * Capturas reales de un sitio publicado, para pintarlas dentro del marco de
+ * navegador. Sustituyen a una maqueta inventada cuando el proyecto existe y se
+ * puede enseñar: una imagen del sitio de verdad convence más que un dibujo.
+ *
+ * Admite varias porque una sola pantalla rara vez cuenta el proyecto: en una
+ * tienda, la portada enseña la marca y la rejilla enseña el producto. Se apilan
+ * sin separación para que se lean como lo que son, la misma página al bajar.
+ */
+import { Image } from 'astro:assets';
+
+import { capturas, type NombreCaptura } from '@datos/capturas';
+
+interface Props {
+  imagenes: readonly NombreCaptura[];
+  alt: string;
+}
+
+const { imagenes, alt } = Astro.props;
+/*
+ * Sólo la primera imagen lleva texto alternativo: describe el conjunto. Las
+ * demás van con alt vacío, es decir marcadas como decorativas, para no
+ * repetirle la misma frase a quien usa un lector de pantalla.
+ */
+---
+
+<div class="capturas">
+  {
+    imagenes.map((nombre, indice) => (
+      <Image
+        src={capturas[nombre]}
+        alt={indice === 0 ? alt : ''}
+        widths={[640, 1280]}
+        sizes="(max-width: 900px) 520px, 660px"
+        format="webp"
+        loading="lazy"
+        class="captura"
+      />
+    ))
+  }
+</div>
+
+<style>
+  .capturas {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .captura {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

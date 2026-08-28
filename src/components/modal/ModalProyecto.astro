@@ -14,6 +14,9 @@
 import { proyectos } from '@datos/proyectos';
 import { sitio } from '@datos/sitio';
 
+import FlechaExterna from '@componentes/ui/FlechaExterna.astro';
+
+import CapturaSitio from './demos/CapturaSitio.astro';
 import MaquetaCelular from './MaquetaCelular.astro';
 import MaquetaNavegador from './MaquetaNavegador.astro';
 import PanelInfraestructura from './demos/PanelInfraestructura.astro';
@@ -24,6 +27,16 @@ const rotuloDispositivo = {
   celular: 'Mockup de celular',
   escritorio: 'Mockup de computador',
 } as const;
+
+/**
+ * Qué se está viendo en la maqueta. Llamar "mockup" a una captura real del
+ * sitio publicado sería vender de menos justo donde hay algo que enseñar.
+ */
+function rotuloMaqueta(proyecto: (typeof proyectos)[number]): string {
+  return proyecto.demo === 'captura'
+    ? 'Captura del sitio'
+    : rotuloDispositivo[proyecto.dispositivo];
+}
 ---
 
 <dialog class="modal" data-modal aria-label="Detalle del proyecto">
@@ -45,7 +58,18 @@ const rotuloDispositivo = {
               <span class="modal__guion" aria-hidden="true">
                 —
               </span>
-              <span>{rotuloDispositivo[proyecto.dispositivo]}</span>
+              <span>{rotuloMaqueta(proyecto)}</span>
+              {proyecto.estado && (
+                <>
+                  <span class="modal__guion" aria-hidden="true">
+                    —
+                  </span>
+                  <span class="modal__estado">
+                    <i class="punto late" aria-hidden="true" />
+                    {proyecto.estado}
+                  </span>
+                </>
+              )}
             </p>
             <h3 class="modal__titulo" id={`modal-titulo-${proyecto.id}`}>
               {proyecto.titulo}
@@ -55,19 +79,30 @@ const rotuloDispositivo = {
           <div class="modal__cuerpo" data-dispositivo={proyecto.dispositivo}>
             <div class="modal__maqueta">
               {proyecto.demo === 'chat' ? (
-                <MaquetaCelular />
+                <MaquetaCelular negocio={proyecto.maqueta?.negocio} />
               ) : (
-                <MaquetaNavegador url={proyecto.url}>
-                  {proyecto.demo === 'panel' && <PanelOperaciones />}
+                <MaquetaNavegador url={proyecto.url} relleno={proyecto.demo !== 'captura'}>
+                  {proyecto.demo === 'captura' && proyecto.maqueta?.capturas && (
+                    <CapturaSitio
+                      imagenes={proyecto.maqueta.capturas}
+                      alt={`Captura del sitio ${proyecto.url}`}
+                    />
+                  )}
+                  {proyecto.demo === 'panel' && (
+                    <PanelOperaciones
+                      titulo={proyecto.maqueta?.titulo}
+                      etiquetas={proyecto.maqueta?.etiquetas}
+                    />
+                  )}
                   {proyecto.demo === 'sincronizacion' && <TablaSincronizacion />}
                   {proyecto.demo === 'infraestructura' && <PanelInfraestructura />}
                 </MaquetaNavegador>
               )}
             </div>
 
-            <div class="modal__ficha">
-              <p class="modal__resumen">{proyecto.descripcion}</p>
+            <p class="modal__resumen">{proyecto.descripcion}</p>
 
+            <div class="modal__ficha">
               <div>
                 <p class="modal__rotulo">Problema</p>
                 <p class="modal__texto">{proyecto.problema}</p>
@@ -88,8 +123,42 @@ const rotuloDispositivo = {
               </ul>
 
               <div class="modal__pie">
-                <a href={`mailto:${sitio.contacto.correo}`}>Pedir demo real →</a>
-                <span>interfaz ilustrativa</span>
+                {/*
+                  Un enlace que se puede comprobar en un clic convence más que
+                  cualquier descripción, así que va primero y como botón sólido.
+                  Sólo cuando no hay nada que enseñar se cae al correo.
+                */}
+                {proyecto.enlace ? (
+                  <a
+                    class="boton boton--solido"
+                    href={proyecto.enlace.url}
+                    rel="noopener"
+                    target="_blank"
+                  >
+                    {proyecto.enlace.texto}
+                    <FlechaExterna />
+                  </a>
+                ) : (
+                  <a href={`mailto:${sitio.contacto.correo}`}>Pedir demo real →</a>
+                )}
+
+                {proyecto.demoWhatsapp && (
+                  <a
+                    class="boton boton--contorno"
+                    href={`https://wa.me/${proyecto.demoWhatsapp}`}
+                    rel="noopener"
+                    target="_blank"
+                  >
+                    Escríbele al bot
+                    <FlechaExterna />
+                  </a>
+                )}
+
+                {/*
+                  El aviso sólo tiene sentido cuando lo que se ve está dibujado.
+                  Sobre una captura del sitio real no hay nada que matizar.
+                */}
+                {proyecto.demo !== 'captura' && <span>interfaz ilustrativa</span>}
               </div>
             </div>
           </div>
@@ -205,7 +274,11 @@ const rotuloDispositivo = {
   .modal__meta {
     display: flex;
     align-items: center;
-    gap: 12px;
+    /* Sin esto, en pantallas estrechas los elementos se encogen y las palabras
+       se parten sueltas ("Captura del / sitio"). Envolviendo, salta el elemento
+       entero a la línea siguiente. */
+    flex-wrap: wrap;
+    gap: 6px 12px;
     font-family: var(--fuente-etiqueta);
     font-size: 12px;
     letter-spacing: 0.005em;
@@ -231,10 +304,32 @@ const rotuloDispositivo = {
 
   /* --- Cuerpo ------------------------------------------------------------ */
 
+  /*
+   * Tres áreas: la maqueta ocupa toda la columna izquierda y a la derecha el
+   * resumen va encima de la ficha. Separarlas permite reordenarlas en móvil
+   * sin tocar el marcado.
+   */
   .modal__cuerpo {
     display: grid;
-    gap: clamp(24px, 3vw, 44px);
     align-items: start;
+    column-gap: clamp(24px, 3vw, 44px);
+    row-gap: 22px;
+    grid-template-areas:
+      'maqueta resumen'
+      'maqueta ficha';
+    grid-template-rows: auto 1fr;
+  }
+
+  .modal__resumen {
+    grid-area: resumen;
+  }
+
+  .modal__ficha {
+    grid-area: ficha;
+  }
+
+  .modal__maqueta {
+    grid-area: maqueta;
   }
 
   /* El reparto cambia según el dispositivo: la maqueta de escritorio pide
@@ -304,10 +399,23 @@ const rotuloDispositivo = {
     padding: 6px 11px;
   }
 
+  .modal__estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--acento);
+  }
+
+  .modal__estado .punto {
+    width: 6px;
+    height: 6px;
+  }
+
   .modal__pie {
     display: flex;
     align-items: center;
-    gap: 14px;
+    flex-wrap: wrap;
+    gap: 10px 14px;
     border-top: 1px solid var(--borde-suave);
     padding-top: 18px;
     font-family: var(--fuente-etiqueta);
@@ -328,9 +436,20 @@ const rotuloDispositivo = {
    * hasta hacerla ilegible, así que se apilan y la maqueta pasa arriba.
    */
   @media (max-width: 900px) {
+    /*
+     * En una sola columna, poner la maqueta primero dejaba el texto entero
+     * fuera de pantalla: se abría la ficha, se veía una imagen grande y nada
+     * indicaba que debajo hubiera nada más. El resumen sube por encima, así
+     * que lo primero que se lee es de qué va el proyecto.
+     */
     .modal__cuerpo[data-dispositivo='escritorio'],
     .modal__cuerpo[data-dispositivo='celular'] {
       grid-template-columns: 1fr;
+      grid-template-rows: auto;
+      grid-template-areas:
+        'resumen'
+        'maqueta'
+        'ficha';
     }
 
     .modal__maqueta {
