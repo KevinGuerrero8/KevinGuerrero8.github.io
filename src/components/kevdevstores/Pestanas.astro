@@ -1,0 +1,68 @@
+---
+/**
+ * Botonera que alterna entre varias capturas.
+ *
+ * Va separada de las vistas porque el diseño las coloca lejos en el marcado:
+ * las pestañas cierran la columna de texto y el marco está al fondo de la
+ * tarjeta. Las une el atributo `grupo`, que el módulo `pestanas` usa para
+ * emparejarlas — no la anidación.
+ */
+interface Props {
+  /** Identificador compartido con las <Vistas> correspondientes. */
+  grupo: string;
+  etiquetas: readonly string[];
+  /** Nombre del conjunto para quien navega con lector de pantalla. */
+  titulo: string;
+}
+
+const { grupo, etiquetas, titulo } = Astro.props;
+---
+
+<div class="pestanas" role="tablist" aria-label={titulo} data-pestanas={grupo}>
+  {
+    etiquetas.map((etiqueta, indice) => (
+      <button
+        class="pestanas__boton"
+        type="button"
+        role="tab"
+        id={`${grupo}-pestana-${indice}`}
+        aria-controls={`${grupo}-vista-${indice}`}
+        aria-selected={indice === 0 ? 'true' : 'false'}
+        tabindex={indice === 0 ? 0 : -1}
+        data-indice={indice}
+      >
+        {etiqueta}
+      </button>
+    ))
+  }
+</div>
+
+<style>
+  .pestanas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+
+  .pestanas__boton {
+    cursor: pointer;
+    font-family: var(--fuente-etiqueta);
+    font-size: 13px;
+    padding: 8px 14px;
+    border-radius: var(--radio-pastilla);
+    border: 1px solid var(--borde-boton);
+    color: var(--tinta-etiqueta);
+    background: transparent;
+    transition:
+      background var(--transicion-color),
+      border-color var(--transicion-color),
+      color var(--transicion-color);
+  }
+
+  .pestanas__boton[aria-selected='true'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--fondo);
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+/**
+ * Pie de la web comercial. El reloj lo alimenta el módulo `reloj` del
+ * portafolio, que busca cualquier [data-vivo="reloj"] del documento.
+ *
+ * Lleva además el único enlace de vuelta al portafolio: esta página es
+ * independiente, pero no un callejón sin salida.
+ */
+import { kevdevstores } from '@datos/kevdevstores';
+import { sitio } from '@datos/sitio';
+---
+
+<footer class="piec">
+  <div class="contenedor piec__fila">
+    <span>© {kevdevstores.anio} {kevdevstores.marca}</span>
+    <span>{kevdevstores.tagline}</span>
+    <span class="piec__reloj">
+      BOG <time data-vivo="reloj">--:--:--</time>
+    </span>
+    <a class="piec__portafolio" href={import.meta.env.BASE_URL}>Portafolio de {sitio.nombre} →</a>
+    <a class="piec__arriba" href="#top">Volver arriba ↑</a>
+  </div>
+</footer>
+
+<style>
+  .piec {
+    padding: 24px var(--margen-lateral) 34px;
+    border-top: 1px solid var(--borde-suave);
+  }
+
+  .piec__fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    align-items: center;
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.005em;
+    color: var(--tinta-suave);
+  }
+
+  .piec__reloj {
+    color: var(--tinta-etiqueta);
+    /* Ancho estable: sin esto la fila se mueve cada vez que cambia un dígito. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  .piec__portafolio {
+    color: var(--tinta-etiqueta);
+  }
+
+  .piec__portafolio:hover,
+  .piec__arriba:hover {
+    color: var(--acento);
+  }
+
+  .piec__arriba {
+    margin-left: auto;
+    color: var(--tinta-etiqueta);
+  }
+</style>

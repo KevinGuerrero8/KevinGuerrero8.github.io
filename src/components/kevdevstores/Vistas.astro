@@ -1,0 +1,52 @@
+---
+/**
+ * Las capturas que alternan las <Pestanas> del mismo `grupo`.
+ *
+ * Se renderizan las tres en el servidor y se ocultan con `hidden`, igual que
+ * los proyectos del portafolio: así el contenido existe para los buscadores y
+ * sin JavaScript se ve la primera, en vez de un hueco.
+ */
+import { Image } from 'astro:assets';
+
+import MarcoNavegador from '@componentes/kevdevstores/MarcoNavegador.astro';
+import { capturasKevdev } from '@datos/capturasKevdev';
+import type { VistaConPestana } from '@datos/kevdevstores';
+
+interface Props {
+  grupo: string;
+  vistas: readonly VistaConPestana[];
+  /** Marco sin fondo, para las tarjetas donde la pantalla se corta abajo. */
+  abierto?: boolean;
+  vivo?: boolean;
+  /** Anchos que genera Astro y regla `sizes` del <img>. Mutable porque es lo
+      que pide la prop `widths` de astro:assets. */
+  anchos: number[];
+  medidas: string;
+}
+
+const { grupo, vistas, abierto = false, vivo = false, anchos, medidas } = Astro.props;
+---
+
+{
+  vistas.map((vista, indice) => (
+    <div
+      id={`${grupo}-vista-${indice}`}
+      role="tabpanel"
+      aria-labelledby={`${grupo}-pestana-${indice}`}
+      data-vistas={grupo}
+      data-indice={indice}
+      hidden={indice !== 0}
+    >
+      <MarcoNavegador url={vista.url} abierto={abierto} vivo={vivo}>
+        <Image
+          src={capturasKevdev[vista.captura]}
+          alt={vista.alt}
+          widths={anchos}
+          sizes={medidas}
+          format="webp"
+          loading="lazy"
+        />
+      </MarcoNavegador>
+    </div>
+  ))
+}

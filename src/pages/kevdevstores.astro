@@ -1,0 +1,39 @@
+---
+/**
+ * Web comercial de kevdevstores, el producto propio.
+ *
+ * Es una página independiente del portafolio —otra navegación, otro cierre,
+ * otro pie— pero comparte con él el layout, los tokens, las fuentes y los
+ * módulos de interacción. Se llega desde la lista de proyectos y desde
+ * "¿Qué necesitas construir?" de la portada.
+ */
+import Beneficios from '@componentes/kevdevstores/Beneficios.astro';
+import Canales from '@componentes/kevdevstores/Canales.astro';
+import Cobertura from '@componentes/kevdevstores/Cobertura.astro';
+import ContactoComercial from '@componentes/kevdevstores/ContactoComercial.astro';
+import NavComercial from '@componentes/kevdevstores/NavComercial.astro';
+import Panel from '@componentes/kevdevstores/Panel.astro';
+import PieComercial from '@componentes/kevdevstores/PieComercial.astro';
+import PortadaComercial from '@componentes/kevdevstores/PortadaComercial.astro';
+import Precios from '@componentes/kevdevstores/Precios.astro';
+import Problema from '@componentes/kevdevstores/Problema.astro';
+import { kevdevstores } from '@datos/kevdevstores';
+import Base from '../layouts/Base.astro';
+---
+
+<Base titulo={kevdevstores.titulo} descripcion={kevdevstores.descripcion}>
+  <NavComercial />
+
+  <main id="contenido">
+    <PortadaComercial />
+    <Problema />
+    <Canales />
+    <Panel />
+    <Beneficios />
+    <Precios />
+    <Cobertura />
+    <ContactoComercial />
+  </main>
+
+  <PieComercial />
+</Base>

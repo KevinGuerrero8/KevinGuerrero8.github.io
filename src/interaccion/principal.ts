@@ -7,8 +7,10 @@
  */
 import { iniciarCapasStack } from './capasStack';
 import { iniciarDatosVivos } from './datosVivos';
+import { iniciarMenuComercial } from './menuComercial';
 import { iniciarModal } from './modal';
 import { iniciarNavActivo } from './navActivo';
+import { iniciarPestanas } from './pestanas';
 import { iniciarReloj } from './reloj';
 import { iniciarRevelado } from './revelar';
 
@@ -19,6 +21,10 @@ function iniciar(): void {
   iniciarCapasStack();
   iniciarDatosVivos();
   iniciarModal();
+  /* Sólo encuentran algo en la página de kevdevstores; en el portafolio
+     salen en la primera línea, como el resto. */
+  iniciarMenuComercial();
+  iniciarPestanas();
 }
 
 /* El script se carga como módulo (defer implícito), pero se comprueba el

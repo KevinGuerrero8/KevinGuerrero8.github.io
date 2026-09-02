@@ -1,0 +1,183 @@
+---
+/**
+ * Qué cubre exactamente cada cifra: la implementación a la izquierda,
+ * la mensualidad y los complementos a la derecha.
+ *
+ * Es la sección que evita la conversación incómoda a mitad del proyecto,
+ * así que va completa aunque sea larga.
+ */
+import { kevdevstores } from '@datos/kevdevstores';
+
+const { implementacion, mensualidad, complementos } = kevdevstores.cobertura;
+---
+
+<section class="seccion">
+  <div class="contenedor cobertura__rejilla">
+    <div data-revelar>
+      <p class="etiqueta cobertura__etiqueta">{implementacion.etiqueta}</p>
+      <h3 class="cobertura__titulo">{implementacion.titulo}</h3>
+
+      <ul class="cobertura__puntos">
+        {
+          implementacion.puntos.map((punto) => (
+            <li>
+              <span class="cobertura__vineta" aria-hidden="true">
+                ·
+              </span>
+              <span>{punto}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div data-revelar style="--retraso: 0.1s">
+      <p class="etiqueta cobertura__etiqueta">{mensualidad.etiqueta}</p>
+      <h3 class="cobertura__titulo cobertura__titulo--con-entrada">{mensualidad.titulo}</h3>
+      <p class="cobertura__entrada">{mensualidad.entrada}</p>
+
+      <ul class="cobertura__puntos">
+        {
+          mensualidad.puntos.map((punto) => (
+            <li>
+              <span class="cobertura__vineta" aria-hidden="true">
+                ·
+              </span>
+              <span>{punto}</span>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="cobertura__complementos">
+        <p class="etiqueta cobertura__etiqueta">{complementos.etiqueta}</p>
+        <h3 class="cobertura__titulo cobertura__titulo--menor">{complementos.titulo}</h3>
+
+        <ul class="cobertura__lineas">
+          {
+            complementos.lineas.map((linea) => (
+              <li>
+                <span>{linea.concepto}</span>
+                <span class="cobertura__precio">{linea.precio}</span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <ul class="cobertura__condiciones">
+          {complementos.condiciones.map((condicion) => <li>{condicion}</li>)}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cobertura__rejilla {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(28px, 4vw, 56px);
+    align-items: start;
+  }
+
+  .cobertura__etiqueta {
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .cobertura__titulo {
+    margin-bottom: 22px;
+    font-size: clamp(22px, 2.6vw, 34px);
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+
+  .cobertura__titulo--con-entrada {
+    margin-bottom: 10px;
+  }
+
+  .cobertura__titulo--menor {
+    font-size: clamp(20px, 2.2vw, 28px);
+  }
+
+  .cobertura__entrada {
+    margin-bottom: 22px;
+    color: var(--tinta-suave);
+    font-size: 16px;
+  }
+
+  .cobertura__puntos,
+  .cobertura__lineas,
+  .cobertura__condiciones {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cobertura__puntos li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    padding: 13px 0;
+    border-top: 1px solid var(--borde);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--tinta-media);
+  }
+
+  .cobertura__puntos li:last-child {
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .cobertura__vineta {
+    color: var(--acento);
+  }
+
+  .cobertura__complementos {
+    margin-top: clamp(32px, 5vh, 48px);
+  }
+
+  .cobertura__lineas li {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 14px 0;
+    border-top: 1px solid var(--borde);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--tinta-media);
+  }
+
+  .cobertura__lineas li:last-child {
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .cobertura__precio {
+    flex: none;
+    font-family: var(--fuente-etiqueta);
+    color: var(--acento);
+  }
+
+  .cobertura__condiciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .cobertura__condiciones li {
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-pastilla);
+    padding: 7px 13px;
+    font-family: var(--fuente-etiqueta);
+    font-size: 13px;
+    color: var(--tinta-etiqueta);
+  }
+
+  @media (max-width: 1040px) {
+    .cobertura__rejilla {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

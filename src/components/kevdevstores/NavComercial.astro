@@ -1,0 +1,190 @@
+---
+/**
+ * Barra fija de la web comercial.
+ *
+ * Los enlaces llevan `data-nav` para que el módulo `navActivo` —el mismo del
+ * portafolio— resalte la sección en pantalla sin configuración extra.
+ */
+import { kevdevstores } from '@datos/kevdevstores';
+---
+
+<nav class="navc" aria-label="Navegación de kevdevstores">
+  <div class="navc__fila">
+    <a class="navc__marca" href="#top">
+      <span class="navc__punto" aria-hidden="true"></span>
+      <span>{kevdevstores.marca}</span>
+    </a>
+
+    <div class="navc__enlaces">
+      {
+        kevdevstores.navegacion.map((entrada) => (
+          <a class="navc__enlace" href={`#${entrada.id}`} data-nav={entrada.id}>
+            {entrada.texto}
+          </a>
+        ))
+      }
+      <a class="navc__cta" href="#contacto">Hablemos</a>
+    </div>
+
+    <button
+      class="navc__boton-menu"
+      type="button"
+      aria-expanded="false"
+      aria-controls="menu-comercial"
+      data-menu-comercial
+    >
+      <span class="navc__hamburguesa" aria-hidden="true"><i></i><i></i></span>
+      <span data-menu-etiqueta>Menú</span>
+    </button>
+  </div>
+
+  <div class="navc__desplegable" id="menu-comercial" hidden>
+    {
+      kevdevstores.navegacion.map((entrada) => (
+        <a class="navc__enlace-movil" href={`#${entrada.id}`} data-cierra-menu>
+          {entrada.texto}
+        </a>
+      ))
+    }
+    <a class="navc__cta navc__cta--movil" href="#contacto" data-cierra-menu>Hablemos</a>
+  </div>
+</nav>
+
+<style>
+  .navc {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 60;
+    background: rgb(255 255 255 / 92%);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--borde-suave);
+  }
+
+  .navc__fila {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px var(--margen-lateral);
+  }
+
+  .navc__marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--tinta);
+    font-family: var(--fuente-etiqueta);
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+
+  .navc__punto {
+    display: inline-block;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--acento);
+  }
+
+  .navc__enlaces {
+    display: flex;
+    align-items: center;
+    gap: clamp(14px, 2.2vw, 28px);
+    font-family: var(--fuente-etiqueta);
+    font-size: 15px;
+  }
+
+  .navc__enlace {
+    color: var(--tinta-etiqueta);
+  }
+
+  .navc__enlace:hover,
+  .navc__enlace[data-activo] {
+    color: var(--acento);
+  }
+
+  .navc__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--fondo);
+    background: var(--tinta);
+    padding: 10px 18px;
+    border-radius: var(--radio-pastilla);
+    font-size: 14px;
+    transition: background var(--transicion-color);
+  }
+
+  .navc__cta:hover {
+    background: var(--acento);
+    color: var(--fondo);
+  }
+
+  .navc__boton-menu {
+    display: none;
+    align-items: center;
+    gap: 9px;
+    cursor: pointer;
+    padding: 9px 15px;
+    border: 1px solid var(--borde-boton);
+    border-radius: var(--radio-pastilla);
+    background: none;
+    font-family: var(--fuente-etiqueta);
+    font-size: 14px;
+    color: var(--tinta);
+  }
+
+  .navc__hamburguesa {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .navc__hamburguesa i {
+    display: block;
+    width: 15px;
+    height: 1.5px;
+    background: var(--tinta);
+  }
+
+  .navc__desplegable {
+    flex-direction: column;
+    padding: 6px var(--margen-lateral) 18px;
+    border-top: 1px solid var(--borde-suave);
+    font-family: var(--fuente-etiqueta);
+    font-size: 17px;
+  }
+
+  /* El menú se abre y se cierra quitando y poniendo [hidden]; sin este
+     display explícito, `flex` ganaría al `display:none` del atributo. */
+  .navc__desplegable:not([hidden]) {
+    display: flex;
+  }
+
+  .navc__enlace-movil {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--borde-suave);
+    color: var(--tinta);
+  }
+
+  .navc__cta--movil {
+    margin-top: 14px;
+    justify-content: center;
+    padding: 14px 18px;
+    font-size: 15px;
+  }
+
+  /*
+   * 860 px es el corte del diseño: por debajo, los cuatro enlaces más el botón
+   * no caben junto a la marca sin apretarse unos contra otros.
+   */
+  @media (max-width: 860px) {
+    .navc__enlaces {
+      display: none;
+    }
+
+    .navc__boton-menu {
+      display: flex;
+    }
+  }
+</style>

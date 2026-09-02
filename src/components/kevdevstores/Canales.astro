@@ -1,0 +1,249 @@
+---
+/**
+ * Los dos canales de venta, uno por tarjeta: el bot de WhatsApp y la tienda.
+ *
+ * Las dos tarjetas terminan en un zócalo de fondo tintado del que asoman las
+ * maquetas cortadas por abajo: es lo que da a entender que la pantalla sigue.
+ */
+import { Image } from 'astro:assets';
+
+import MarcoCelular from '@componentes/kevdevstores/MarcoCelular.astro';
+import Pestanas from '@componentes/kevdevstores/Pestanas.astro';
+import Vistas from '@componentes/kevdevstores/Vistas.astro';
+import { capturasKevdev } from '@datos/capturasKevdev';
+import { kevdevstores } from '@datos/kevdevstores';
+
+const { canales } = kevdevstores;
+const { bot, tienda } = canales;
+---
+
+<section id="canales" class="seccion">
+  <div class="contenedor">
+    <header class="canales__cabecera" data-revelar>
+      <p class="etiqueta canales__etiqueta">{canales.etiqueta}</p>
+      <h2 class="titulo-seccion canales__titulo">{canales.titulo}</h2>
+      <p class="canales__entrada">{canales.entrada}</p>
+    </header>
+
+    <div class="canales__rejilla">
+      <article class="canal" data-revelar>
+        <div class="canal__cuerpo">
+          <p class="canal__orden">{bot.orden}</p>
+          <h3 class="canal__nombre">{bot.titulo}</h3>
+          <p class="canal__subtitulo">{bot.subtitulo}</p>
+
+          <ul class="canal__puntos">
+            {
+              bot.puntos.map((punto) => (
+                <li>
+                  <span class="canal__flecha" aria-hidden="true">
+                    →
+                  </span>
+                  <span>{punto}</span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <p class="canal__cierre">{bot.cierre}</p>
+        </div>
+
+        <div class="canal__zocalo canal__zocalo--celulares">
+          {
+            bot.celulares.map((celular, indice) => (
+              <div
+                class:list={['canal__celular', indice === 1 && 'canal__celular--rezagado']}
+              >
+                <MarcoCelular abierto>
+                  <Image
+                    src={capturasKevdev[celular.captura]}
+                    alt={celular.alt}
+                    widths={[200, 400]}
+                    sizes="190px"
+                    format="webp"
+                    loading="lazy"
+                  />
+                </MarcoCelular>
+              </div>
+            ))
+          }
+        </div>
+      </article>
+
+      <article class="canal" data-revelar style="--retraso: 0.1s">
+        <div class="canal__cuerpo">
+          <p class="canal__orden">{tienda.orden}</p>
+          <h3 class="canal__nombre">{tienda.titulo}</h3>
+          <p class="canal__subtitulo">{tienda.subtitulo}</p>
+
+          <ul class="canal__puntos">
+            {
+              tienda.puntos.map((punto) => (
+                <li>
+                  <span class="canal__flecha" aria-hidden="true">
+                    →
+                  </span>
+                  <span>{punto}</span>
+                </li>
+              ))
+            }
+          </ul>
+
+          <Pestanas
+            grupo="tienda"
+            titulo="Pantallas de la tienda web"
+            etiquetas={tienda.vistas.map((vista) => vista.pestana)}
+          />
+        </div>
+
+        <div class="canal__zocalo canal__zocalo--navegador">
+          <Vistas
+            grupo="tienda"
+            vistas={tienda.vistas}
+            abierto
+            anchos={[640, 1280]}
+            medidas="(max-width: 1040px) 90vw, 560px"
+          />
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .canales__cabecera {
+    margin-bottom: clamp(32px, 5vh, 56px);
+  }
+
+  .canales__etiqueta {
+    margin-bottom: 20px;
+  }
+
+  .canales__titulo {
+    max-width: 22ch;
+  }
+
+  .canales__entrada {
+    margin-top: 14px;
+    max-width: 56ch;
+    color: var(--tinta-suave);
+    font-size: clamp(15px, 1.2vw, 17px);
+    line-height: 1.6;
+  }
+
+  .canales__rejilla {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(16px, 2vw, 26px);
+  }
+
+  .canal {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--borde);
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--fondo);
+  }
+
+  .canal__cuerpo {
+    padding: clamp(22px, 2.6vw, 34px);
+  }
+
+  .canal__orden {
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--acento);
+    margin-bottom: 16px;
+  }
+
+  .canal__nombre {
+    font-size: clamp(22px, 2.4vw, 32px);
+    letter-spacing: -0.03em;
+    font-weight: 500;
+  }
+
+  .canal__subtitulo {
+    margin: 10px 0 22px;
+    color: var(--tinta-suave);
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .canal__puntos {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .canal__puntos li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid var(--borde-suave);
+    font-size: 15px;
+    color: var(--tinta-media);
+    line-height: 1.5;
+  }
+
+  .canal__puntos li:last-child {
+    border-bottom: 1px solid var(--borde-suave);
+  }
+
+  .canal__flecha {
+    color: var(--acento);
+  }
+
+  .canal__cierre {
+    margin-top: 20px;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--tinta-cuerpo);
+  }
+
+  /*
+   * `margin-top:auto` empuja el zócalo al fondo aunque las dos tarjetas tengan
+   * distinta cantidad de texto: así los dos marcos arrancan a la misma altura.
+   */
+  .canal__zocalo {
+    margin-top: auto;
+    background: var(--fondo-maqueta);
+    border-top: 1px solid var(--borde-maqueta-suave);
+    padding: clamp(20px, 2.6vw, 32px) clamp(16px, 2vw, 28px) 0;
+  }
+
+  .canal__zocalo--celulares {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(12px, 2vw, 22px);
+  }
+
+  /* Ver la nota de PortadaComercial: el ancho va en el envoltorio, que sí
+     pertenece a este componente. */
+  .canal__celular {
+    flex: none;
+    width: clamp(130px, 15vw, 190px);
+  }
+
+  /* El segundo teléfono va más abajo: escalonarlos evita que se lean como
+     una sola imagen partida en dos. */
+  .canal__celular--rezagado {
+    margin-bottom: 26px;
+  }
+
+  @media (max-width: 1040px) {
+    .canales__rejilla {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Igual que en la portada: dos teléfonos en un móvil dejan ambos ilegibles. */
+  @media (max-width: 860px) {
+    .canal__celular--rezagado {
+      display: none;
+    }
+  }
+</style>

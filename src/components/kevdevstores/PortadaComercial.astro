@@ -1,0 +1,180 @@
+---
+/**
+ * Portada de la web comercial: la promesa, los dos botones y una muestra
+ * de los dos canales de venta (tienda en el navegador, bot en el teléfono).
+ */
+import { Image } from 'astro:assets';
+
+import MarcoCelular from '@componentes/kevdevstores/MarcoCelular.astro';
+import MarcoNavegador from '@componentes/kevdevstores/MarcoNavegador.astro';
+import { capturasKevdev } from '@datos/capturasKevdev';
+import { kevdevstores } from '@datos/kevdevstores';
+
+const { portada } = kevdevstores;
+---
+
+<section id="top" class="portada">
+  <div class="contenedor portada__rejilla">
+    <div>
+      <p class="pastilla portada__aviso">
+        <span class="punto late" aria-hidden="true"></span>
+        <span>{portada.aviso}</span>
+      </p>
+
+      <h1 class="portada__titular">{portada.titular}<span class="portada__punto">.</span></h1>
+
+      <p class="portada__entrada">
+        {portada.entrada} <span class="portada__remate">{portada.entradaFuerte}</span>
+      </p>
+
+      <div class="portada__botones">
+        <a class="boton boton--solido" href="#precios">Ver planes y precios →</a>
+        <a class="boton boton--contorno" href="#canales">Ver cómo funciona</a>
+      </div>
+
+      <ul class="portada__piezas">
+        {portada.piezas.map((pieza) => <li>{pieza}</li>)}
+      </ul>
+    </div>
+
+    <div class="portada__muestra">
+      <div class="portada__navegador">
+        <MarcoNavegador url={portada.vista.url}>
+          <Image
+            src={capturasKevdev[portada.vista.captura]}
+            alt={portada.vista.alt}
+            widths={[640, 1280]}
+            sizes="(max-width: 1040px) 90vw, 620px"
+            format="webp"
+            loading="eager"
+          />
+        </MarcoNavegador>
+      </div>
+
+      <div class="portada__celular">
+        <MarcoCelular>
+          <Image
+            src={capturasKevdev[portada.celular.captura]}
+            alt={portada.celular.alt}
+            widths={[180, 360]}
+            sizes="168px"
+            format="webp"
+            loading="eager"
+          />
+        </MarcoCelular>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .portada {
+    position: relative;
+    padding: clamp(120px, 15vh, 152px) var(--margen-lateral) clamp(48px, 7vh, 84px);
+  }
+
+  .portada__rejilla {
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) minmax(340px, 1.05fr);
+    gap: clamp(40px, 6vw, 80px);
+    align-items: center;
+  }
+
+  .portada__aviso {
+    margin-bottom: clamp(24px, 4vh, 44px);
+  }
+
+  .portada__titular {
+    font-size: clamp(40px, 6.4vw, 88px);
+    line-height: 0.96;
+    letter-spacing: -0.04em;
+    font-weight: 500;
+    text-wrap: balance;
+  }
+
+  .portada__punto {
+    color: var(--acento);
+  }
+
+  .portada__entrada {
+    max-width: 50ch;
+    margin-top: clamp(24px, 4vh, 36px);
+    font-size: clamp(17px, 1.5vw, 21px);
+    line-height: 1.6;
+    color: var(--tinta-cuerpo);
+    text-wrap: pretty;
+  }
+
+  .portada__remate {
+    color: var(--tinta);
+  }
+
+  .portada__botones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: clamp(26px, 4vh, 38px);
+  }
+
+  .portada__piezas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    margin: clamp(28px, 4vh, 44px) 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--fuente-etiqueta);
+    font-size: 13px;
+    color: var(--tinta-etiqueta);
+  }
+
+  /* La barra separadora se dibuja, no se escribe: así no la lee en voz alta
+     un lector de pantalla ni se copia al seleccionar el texto. */
+  .portada__piezas li + li::before {
+    content: '/';
+    margin-right: 24px;
+    color: var(--borde-boton);
+  }
+
+  .portada__muestra {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: clamp(12px, 1.6vw, 22px);
+    background: var(--fondo-maqueta);
+    border: 1px solid var(--borde-maqueta-suave);
+    border-radius: var(--radio-xxl);
+    padding: clamp(18px, 2.4vw, 30px);
+  }
+
+  /*
+   * El ancho lo fija este envoltorio y no el propio marco: los estilos de un
+   * componente no alcanzan al marcado de otro, así que una clase pasada a
+   * <MarcoNavegador> no se aplicaría nunca y la maqueta se saldría de la caja.
+   */
+  .portada__navegador {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .portada__celular {
+    flex: none;
+    width: clamp(120px, 13vw, 168px);
+  }
+
+  /* Por debajo de 1040 px las dos columnas dejan menos de 340 px a la muestra
+     y las capturas se vuelven ilegibles: pasa a una sola columna. */
+  @media (max-width: 1040px) {
+    .portada__rejilla {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* El teléfono desaparece antes que el navegador: en un móvil real, dos
+     maquetas lado a lado dejan ambas demasiado pequeñas para leerse. */
+  @media (max-width: 860px) {
+    .portada__celular {
+      display: none;
+    }
+  }
+</style>

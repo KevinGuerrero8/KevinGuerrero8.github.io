@@ -1,0 +1,113 @@
+---
+/**
+ * El panel de control: lo que se hace desde dentro, con la pantalla al lado.
+ */
+import Pestanas from '@componentes/kevdevstores/Pestanas.astro';
+import Vistas from '@componentes/kevdevstores/Vistas.astro';
+import { kevdevstores } from '@datos/kevdevstores';
+
+const { panel } = kevdevstores;
+---
+
+<section id="panel" class="seccion panel-op">
+  <div class="contenedor">
+    <header data-revelar>
+      <p class="etiqueta panel-op__etiqueta">{panel.etiqueta}</p>
+      <h2 class="titulo-seccion panel-op__titulo">{panel.titulo}</h2>
+    </header>
+
+    <div class="panel-op__rejilla">
+      <div data-revelar>
+        <ul class="panel-op__puntos">
+          {
+            panel.puntos.map((punto) => (
+              <li>
+                <span class="panel-op__flecha" aria-hidden="true">
+                  →
+                </span>
+                <span>{punto}</span>
+              </li>
+            ))
+          }
+        </ul>
+
+        <p class="panel-op__cierre">{panel.cierre}</p>
+
+        <Pestanas
+          grupo="panel"
+          titulo="Pantallas del panel de control"
+          etiquetas={panel.vistas.map((vista) => vista.pestana)}
+        />
+      </div>
+
+      <div data-revelar style="--retraso: 0.1s">
+        <Vistas
+          grupo="panel"
+          vistas={panel.vistas}
+          vivo
+          anchos={[720, 1440]}
+          medidas="(max-width: 1040px) 92vw, 720px"
+        />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .panel-op {
+    background: var(--fondo-alterno);
+  }
+
+  .panel-op__etiqueta {
+    margin-bottom: 20px;
+  }
+
+  .panel-op__titulo {
+    max-width: 18ch;
+  }
+
+  .panel-op__rejilla {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.85fr) minmax(340px, 1.35fr);
+    gap: clamp(28px, 4vw, 56px);
+    margin-top: clamp(28px, 4vh, 48px);
+    align-items: start;
+  }
+
+  .panel-op__puntos {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .panel-op__puntos li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    padding: 14px 0;
+    border-top: 1px solid var(--borde);
+    font-size: 16px;
+    color: var(--tinta-media);
+  }
+
+  .panel-op__puntos li:last-child {
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .panel-op__flecha {
+    color: var(--acento);
+  }
+
+  .panel-op__cierre {
+    margin-top: 22px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--tinta-cuerpo);
+  }
+
+  @media (max-width: 1040px) {
+    .panel-op__rejilla {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

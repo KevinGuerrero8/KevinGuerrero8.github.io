@@ -44,6 +44,11 @@
   --borde-tabla: #f2f4f8;
   --borde-destacado: #e2ebfa;
   --punto-apagado: #e3e7ed;
+
+  /* Sobre fondo oscuro: los usa la tarjeta del plan recomendado de
+     kevdevstores, donde el borde y las etiquetas no pueden ser los claros. */
+  --borde-oscuro: #262b33;
+  --tinta-oscura-etiqueta: #8a93a0;
   --barra-celular: #dfe4ec;
 
   /* Degradado de la gráfica de barras del panel de operaciones. */

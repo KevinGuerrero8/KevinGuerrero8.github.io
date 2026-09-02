@@ -1,0 +1,127 @@
+---
+/**
+ * Marco de navegador de la web comercial.
+ *
+ * No reutiliza `@componentes/modal/MaquetaNavegador` a propósito: aquél está
+ * hecho para el modal del portafolio —ancho máximo de 660 px, mínimo de 520 px
+ * en móvil y aviso "en vivo" siempre puesto— y aquí hacen falta tres variantes
+ * distintas sin ninguna de esas restricciones.
+ */
+interface Props {
+  /** Lo que se lee en la barra de direcciones. */
+  url: string;
+  /** Pinta el indicador "en vivo" a la derecha de la barra. */
+  vivo?: boolean;
+  /**
+   * Sin borde ni esquinas abajo: el marco nace del fondo del panel que lo
+   * contiene, como si la pantalla siguiera por debajo del recorte.
+   */
+  abierto?: boolean;
+}
+
+const { url, vivo = false, abierto = false } = Astro.props;
+---
+
+<div class:list={['marco', abierto && 'marco--abierto']}>
+  <div class="marco__barra">
+    <span class="marco__semaforo" aria-hidden="true">
+      <i></i><i></i><i class="marco__semaforo--activo"></i>
+    </span>
+    <span class="marco__url">{url}</span>
+    {
+      vivo && (
+        <span class="marco__vivo">
+          <i class="marco__punto late" aria-hidden="true" />en vivo
+        </span>
+      )
+    }
+  </div>
+
+  <div class="marco__lienzo"><slot /></div>
+</div>
+
+<style>
+  .marco {
+    border-radius: var(--radio-s);
+    border: 1px solid var(--borde-maqueta);
+    background: var(--fondo);
+    overflow: hidden;
+    box-shadow: var(--sombra-navegador);
+  }
+
+  .marco--abierto {
+    border-radius: var(--radio-s) var(--radio-s) 0 0;
+    border-bottom: none;
+    box-shadow: none;
+  }
+
+  .marco__barra {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--borde-suave);
+    background: var(--fondo-panel);
+  }
+
+  .marco__semaforo {
+    display: flex;
+    gap: 5px;
+  }
+
+  .marco__semaforo i {
+    display: block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--punto-apagado);
+  }
+
+  .marco__semaforo--activo {
+    background: var(--acento) !important;
+  }
+
+  .marco__url {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    color: var(--tinta-etiqueta);
+    background: var(--fondo-chip);
+    border-radius: var(--radio-pastilla);
+    padding: 5px 10px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .marco__vivo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    color: var(--acento);
+    white-space: nowrap;
+  }
+
+  .marco__punto {
+    display: block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--acento);
+    animation-duration: 1.5s;
+  }
+
+  /*
+   * La imagen llega por el slot, así que la pinta el componente padre y queda
+   * fuera del encapsulado de este archivo: sin :global() la regla no la
+   * alcanza y la captura se desborda del marco.
+   */
+  .marco__lienzo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

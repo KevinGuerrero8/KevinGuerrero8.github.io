@@ -1,0 +1,88 @@
+---
+/**
+ * Cuatro tarjetas con lo que el sistema le ahorra al negocio.
+ * Están escritas en negativo a propósito: lo que se deja de perder.
+ */
+import { kevdevstores } from '@datos/kevdevstores';
+
+const { beneficios } = kevdevstores;
+---
+
+<section class="seccion">
+  <div class="contenedor">
+    <header class="beneficios__cabecera" data-revelar>
+      <p class="etiqueta beneficios__etiqueta">{beneficios.etiqueta}</p>
+      <h2 class="titulo-seccion beneficios__titulo">{beneficios.titulo}</h2>
+    </header>
+
+    <ul class="beneficios__rejilla">
+      {
+        beneficios.tarjetas.map((tarjeta, indice) => (
+          <li class="beneficio" data-revelar style={`--retraso: ${indice * 0.05}s`}>
+            <span class="beneficio__numero">{String(indice + 1).padStart(2, '0')}</span>
+            <span class="beneficio__texto">{tarjeta}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .beneficios__cabecera {
+    margin-bottom: clamp(28px, 4vh, 48px);
+  }
+
+  .beneficios__etiqueta {
+    margin-bottom: 20px;
+  }
+
+  .beneficios__titulo {
+    max-width: 22ch;
+  }
+
+  .beneficios__rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: clamp(12px, 1.4vw, 18px);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .beneficio {
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-l);
+    padding: clamp(20px, 2.2vw, 28px);
+    min-height: 170px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Se añade al listado de transiciones que ya trae [data-revelar]. */
+  .beneficio {
+    transition:
+      opacity var(--transicion-revelado) ease var(--retraso, 0s),
+      transform var(--transicion-revelado) var(--curva) var(--retraso, 0s),
+      border-color var(--transicion-color);
+  }
+
+  .beneficio:hover {
+    border-color: var(--acento);
+  }
+
+  .beneficio__numero {
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--tinta-suave);
+  }
+
+  .beneficio__texto {
+    font-size: clamp(17px, 1.5vw, 20px);
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+  }
+</style>

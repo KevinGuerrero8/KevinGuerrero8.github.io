@@ -1,0 +1,99 @@
+---
+/**
+ * El problema, contado como una escena concreta de una noche de live.
+ * A la derecha, la misma noche resumida en cuatro momentos con su hora.
+ */
+import { kevdevstores } from '@datos/kevdevstores';
+
+const { problema } = kevdevstores;
+---
+
+<section id="problema" class="seccion problema">
+  <div class="contenedor">
+    <header data-revelar>
+      <p class="etiqueta problema__etiqueta">{problema.etiqueta}</p>
+      <h2 class="titulo-seccion problema__titulo">{problema.titulo}</h2>
+    </header>
+
+    <div class="problema__rejilla">
+      <p class="problema__relato" data-revelar>{problema.relato}</p>
+
+      <ul class="problema__momentos" data-revelar style="--retraso: 0.1s">
+        {
+          problema.momentos.map((momento) => (
+            <li class="problema__momento">
+              <span class="problema__hora">{momento.hora}</span>
+              <span>{momento.texto}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .problema {
+    background: var(--fondo-alterno);
+  }
+
+  .problema__etiqueta {
+    margin-bottom: 20px;
+  }
+
+  .problema__titulo {
+    max-width: 20ch;
+  }
+
+  .problema__rejilla {
+    display: grid;
+    grid-template-columns: minmax(320px, 1.35fr) minmax(280px, 0.9fr);
+    gap: clamp(28px, 4vw, 64px);
+    margin-top: clamp(28px, 4vh, 48px);
+    align-items: start;
+  }
+
+  .problema__relato {
+    font-size: clamp(18px, 1.8vw, 26px);
+    line-height: 1.55;
+    letter-spacing: -0.015em;
+    color: var(--tinta-media);
+    text-wrap: pretty;
+  }
+
+  .problema__momentos {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .problema__momento {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-m);
+    padding: 16px 18px;
+    font-size: 15px;
+    color: var(--tinta-media);
+  }
+
+  .problema__hora {
+    flex: none;
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    color: var(--acento);
+    /* Ancho estable: sin esto las cuatro filas empiezan cada una en un sitio. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (max-width: 1040px) {
+    .problema__rejilla {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

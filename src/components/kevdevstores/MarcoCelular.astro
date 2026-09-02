@@ -1,0 +1,45 @@
+---
+/**
+ * Marco de teléfono de la web comercial. La captura llega por el slot.
+ */
+interface Props {
+  /** Sin borde ni relleno abajo: el teléfono se corta contra el fondo. */
+  abierto?: boolean;
+}
+
+const { abierto = false } = Astro.props;
+---
+
+<div class:list={['celular', abierto && 'celular--abierto']}>
+  <slot />
+</div>
+
+<style>
+  .celular {
+    border-radius: var(--radio-xxl);
+    border: 1px solid var(--borde-maqueta);
+    background: var(--fondo);
+    padding: 7px;
+    box-shadow: var(--sombra-celular);
+  }
+
+  .celular--abierto {
+    border-radius: var(--radio-xxl) var(--radio-xxl) 0 0;
+    border-bottom: none;
+    padding-bottom: 0;
+    box-shadow: none;
+  }
+
+  /* Ver la nota de MarcoNavegador: el contenido del slot no lo alcanza
+     el encapsulado de este componente. */
+  .celular :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 20px;
+  }
+
+  .celular--abierto :global(img) {
+    border-radius: 18px 18px 0 0;
+  }
+</style>
