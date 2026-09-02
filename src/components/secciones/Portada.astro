@@ -66,17 +66,33 @@ import { stickers } from '@datos/stickers';
 
         <ul class="portada__lista">
           {
-            necesidades.map((necesidad) => (
-              <li>
-                <button type="button" class="portada__opcion" data-abrir={necesidad.proyecto}>
-                  <span class="portada__opcion-texto">
-                    <span class="portada__opcion-titulo">{necesidad.titulo}</span>
-                    <span class="portada__opcion-detalle">{necesidad.detalle}</span>
-                  </span>
-                  <span class="portada__flecha" aria-hidden="true">→</span>
-                </button>
-              </li>
-            ))
+            necesidades.map((necesidad) => {
+              /*
+               * Cada entrada hace una de dos cosas: abrir el modal de un
+               * proyecto, o llevar a una página propia. Se pinta como <button>
+               * o como <a> según cuál sea, para no darle a un enlace el
+               * comportamiento de un botón ni al revés.
+               */
+              const enlace = 'pagina' in necesidad;
+              const Etiqueta = enlace ? 'a' : 'button';
+              const propios = enlace
+                ? { href: `${import.meta.env.BASE_URL}${necesidad.pagina}` }
+                : { type: 'button' as const, 'data-abrir': necesidad.proyecto };
+
+              return (
+                <li>
+                  <Etiqueta class="portada__opcion" {...propios}>
+                    <span class="portada__opcion-texto">
+                      <span class="portada__opcion-titulo">{necesidad.titulo}</span>
+                      <span class="portada__opcion-detalle">{necesidad.detalle}</span>
+                    </span>
+                    <span class="portada__flecha" aria-hidden="true">
+                      →
+                    </span>
+                  </Etiqueta>
+                </li>
+              );
+            })
           }
         </ul>
 
@@ -204,6 +220,9 @@ import { stickers } from '@datos/stickers';
     color: inherit;
     text-align: left;
     cursor: pointer;
+    /* La entrada del producto propio es un <a>: se le quitan el azul y el
+       subrayado para que las cinco filas se lean igual. */
+    text-decoration: none;
     transition: opacity var(--transicion-color);
   }
 

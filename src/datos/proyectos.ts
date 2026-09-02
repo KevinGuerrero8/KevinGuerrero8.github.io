@@ -166,6 +166,36 @@ export const proyectos: readonly Proyecto[] = [
 ];
 
 /**
+ * Productos propios, no encargos de un cliente.
+ *
+ * Se listan junto a los proyectos pero son otra cosa: en vez de abrir el modal,
+ * su fila navega a la página que los vende. Por eso no llevan `demo`, `stack`
+ * ni el resto de campos que sólo existen para alimentar la maqueta del modal.
+ */
+export interface Producto {
+  readonly id: string;
+  readonly numero: string;
+  readonly titulo: string;
+  /** Insignia corta junto al título. */
+  readonly plataforma: string;
+  readonly descripcion: string;
+  /** Ruta dentro del sitio, sin la barra inicial: la añade el componente. */
+  readonly pagina: string;
+}
+
+export const productos: readonly Producto[] = [
+  {
+    id: 'kevdevstores',
+    numero: '06',
+    titulo: 'kevdevstores — plataforma para vender en vivo',
+    plataforma: 'Producto propio',
+    descripcion:
+      'Bot de WhatsApp y tienda web sobre un mismo inventario, para marcas que venden en live. Es producto propio: se vende con implementación y mensualidad.',
+    pagina: 'kevdevstores',
+  },
+];
+
+/**
  * Lista de la portada: "¿Qué necesitas construir?".
  *
  * Está redactada desde el problema del cliente, no desde la tecnología, y cada
@@ -173,6 +203,13 @@ export const proyectos: readonly Proyecto[] = [
  * coincide con el de `proyectos`: aquí manda lo que más suelen pedir.
  */
 export const necesidades = [
+  {
+    /* Va primero porque es lo único de la lista que ya tiene página y precio:
+       lleva a una venta directa, no a una conversación. */
+    pagina: 'kevdevstores',
+    titulo: 'Vender en vivo sin perder ventas',
+    detalle: 'Bot de WhatsApp y tienda web sobre un mismo inventario',
+  },
   {
     proyecto: 'kelly-tienda',
     titulo: 'Una página o aplicación web',
@@ -194,7 +231,10 @@ export const necesidades = [
     detalle: 'Servidores, seguridad y respaldos bien puestos',
   },
 ] as const satisfies ReadonlyArray<{
-  proyecto: string;
+  /** Abre el modal de este proyecto… */
+  proyecto?: string;
+  /** …o navega a esta página del sitio. Cada entrada usa una de las dos. */
+  pagina?: string;
   titulo: string;
   detalle: string;
 }>;

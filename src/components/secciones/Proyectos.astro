@@ -1,11 +1,29 @@
 ---
 /**
- * Lista de proyectos. Cada fila abre el modal con su maqueta correspondiente.
+ * Lista de proyectos y productos.
+ *
+ * Las filas de proyecto abren el modal con su maqueta; las de producto propio
+ * navegan a su propia página. Por eso unas se pintan como <button> y otras
+ * como <a>: un enlace que no lleva a ninguna parte y un botón que navega son
+ * las dos formas de romperle el teclado y el clic derecho a alguien.
  */
-import { proyectos } from '@datos/proyectos';
+import { productos, proyectos } from '@datos/proyectos';
 
-/* El contador se calcula, no se escribe a mano: si se añade un proyecto, cuadra solo. */
-const total = String(proyectos.length).padStart(2, '0');
+/* El contador se calcula, no se escribe a mano: si se añade una fila, cuadra solo. */
+const total = String(proyectos.length + productos.length).padStart(2, '0');
+
+/* Forma común de las dos listas: lo único que las distingue es `pagina`. */
+const filas = [
+  ...proyectos.map(({ id, numero, titulo, plataforma, descripcion }) => ({
+    id,
+    numero,
+    titulo,
+    plataforma,
+    descripcion,
+    pagina: undefined as string | undefined,
+  })),
+  ...productos,
+];
 ---
 
 <section id="proyectos" class="seccion">
@@ -14,7 +32,7 @@ const total = String(proyectos.length).padStart(2, '0');
       <div>
         <h2 class="titulo-seccion">Proyectos seleccionados</h2>
         <p class="proyectos__subtitulo">
-          Haz clic en un proyecto para verlo funcionando en su dispositivo.
+          Haz clic para ver cada uno funcionando en su dispositivo.
         </p>
       </div>
       <span class="etiqueta">{total} casos</span>
@@ -22,29 +40,37 @@ const total = String(proyectos.length).padStart(2, '0');
 
     <ul class="proyectos__lista">
       {
-        proyectos.map((proyecto, indice) => (
-          <li>
-            <button
-              type="button"
-              class="proyectos__fila"
-              data-abrir={proyecto.id}
-              data-revelar
-              style={`--retraso: ${indice * 0.05}s`}
-            >
-              <span class="proyectos__numero">{proyecto.numero}</span>
+        filas.map((fila, indice) => {
+          const Etiqueta = fila.pagina ? 'a' : 'button';
+          const propios = fila.pagina
+            ? { href: `${import.meta.env.BASE_URL}${fila.pagina}` }
+            : { type: 'button' as const, 'data-abrir': fila.id };
 
-              <span class="proyectos__cuerpo">
-                <span class="proyectos__encabezado">
-                  <span class="proyectos__titulo">{proyecto.titulo}</span>
-                  <span class="proyectos__insignia">{proyecto.plataforma}</span>
+          return (
+            <li>
+              <Etiqueta
+                class="proyectos__fila"
+                data-revelar
+                style={`--retraso: ${indice * 0.05}s`}
+                {...propios}
+              >
+                <span class="proyectos__numero">{fila.numero}</span>
+
+                <span class="proyectos__cuerpo">
+                  <span class="proyectos__encabezado">
+                    <span class="proyectos__titulo">{fila.titulo}</span>
+                    <span class="proyectos__insignia">{fila.plataforma}</span>
+                  </span>
+                  <span class="proyectos__descripcion">{fila.descripcion}</span>
                 </span>
-                <span class="proyectos__descripcion">{proyecto.descripcion}</span>
-              </span>
 
-              <span class="proyectos__accion" aria-hidden="true">→</span>
-            </button>
-          </li>
-        ))
+                <span class="proyectos__accion" aria-hidden="true">
+                  →
+                </span>
+              </Etiqueta>
+            </li>
+          );
+        })
       }
     </ul>
   </div>
@@ -85,6 +111,9 @@ const total = String(proyectos.length).padStart(2, '0');
     color: inherit;
     text-align: left;
     cursor: pointer;
+    /* La fila de producto es un <a>, así que hereda el azul y el subrayado
+       de los enlaces: se anulan para que las seis filas se vean igual. */
+    text-decoration: none;
   }
 
   /* Se añade al listado de transiciones que ya trae [data-revelar]. */
