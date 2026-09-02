@@ -22,18 +22,29 @@ stop`, no con `pkill`.
 
 ```
 src/
-├── pages/index.astro       Única página; sólo compone secciones
+├── pages/
+│   ├── index.astro         Portafolio; sólo compone secciones
+│   └── kevdevstores.astro  Web comercial del producto propio (ver abajo)
 ├── layouts/Base.astro      <html>, meta, fuentes, entrada del cliente
 ├── components/
 │   ├── secciones/          Portada, Proyectos, QueConstruyo, SobreMi, Contacto
 │   ├── modal/              ModalProyecto + MaquetaNavegador/MaquetaCelular
 │   │   └── demos/          PanelOperaciones, TablaSincronizacion, PanelInfraestructura
+│   ├── kevdevstores/       Secciones y marcos de la web comercial
 │   └── ui/TextoVivo.astro  Plantillas con huecos `{clave}` que se animan
 ├── datos/                  Contenido y configuración (ver abajo)
 ├── estilos/                tokens, base, animaciones, fuentes
 ├── interaccion/            Módulos de cliente (~2 KB gzip en total)
-└── assets/stickers/        Fuente de las imágenes; Astro las optimiza al compilar
+└── assets/
+    ├── stickers/           Fuente de las imágenes; Astro las optimiza al compilar
+    ├── capturas/           Capturas de sitios públicos de clientes
+    └── kevdevstores/       Capturas del producto propio
 ```
+
+Las dos páginas comparten `Base.astro`, los tokens, las fuentes y el punto de
+entrada `interaccion/principal.ts`. Cada módulo de interacción sale en su
+primera línea si no encuentra su marcado, así que los del modal no estorban en
+la web comercial ni los de ésta en el portafolio.
 
 Alias de importación definidos en `tsconfig.json`: `@datos/*`, `@componentes/*`
 (apunta a `src/components/`), `@estilos/*`, `@interaccion/*`, `@assets/*`.
@@ -59,6 +70,8 @@ Alias de importación definidos en `tsconfig.json`: `@datos/*`, `@componentes/*`
 | Proyectos y lista de la portada | `src/datos/proyectos.ts` |
 | Capacidades y capas del stack | `src/datos/capacidades.ts` |
 | Stickers y dónde sale cada uno | `src/datos/stickers.ts` |
+| Todo el texto de la web comercial | `src/datos/kevdevstores.ts` |
+| Capturas del producto | `src/datos/capturasKevdev.ts` |
 | Colores, tipografía, espaciado | `src/estilos/tokens.css` |
 
 ## Decisiones de diseño que conviene no deshacer
@@ -93,6 +106,16 @@ Alias de importación definidos en `tsconfig.json`: `@datos/*`, `@componentes/*`
 - **Los estilos de un componente no alcanzan al marcado de otro.** Una regla
   para `.navegador` escrita en `ModalProyecto.astro` no aplica: va en
   `MaquetaNavegador.astro`. Si de verdad hace falta cruzar el límite, `:global()`.
+  **Lo mismo vale para una clase que se pasa como prop**: `<MarcoCelular
+  claseExtra="canal__celular">` no recibe nunca el estilo de `.canal__celular`
+  escrito en `Canales.astro`, porque el elemento lo pinta el hijo y lleva su
+  token de encapsulado, no el del padre. **El fallo es silencioso**: no hay
+  error, la regla simplemente no existe. Costó una tarde en la web comercial —
+  las maquetas se desbordaban en móvil y los teléfonos que debían ocultarse
+  seguían ahí. La solución es un envoltorio que sí pertenece al padre:
+  `<div class="canal__celular"><MarcoCelular>…</MarcoCelular></div>`.
+  Y para el contenido que llega por `<slot>`, al revés: lo pinta el padre, así
+  que el hijo lo alcanza sólo con `:global()` (ver `.marco__lienzo :global(img)`).
 - **El recambio en caliente de `astro dev` se queda atascado con los estilos.**
   Tras muchas ediciones seguidas de un mismo componente, el navegador puede
   quedarse con CSS viejo: se vio un modal roto en localhost:4321 mientras el
@@ -123,6 +146,14 @@ Alias de importación definidos en `tsconfig.json`: `@datos/*`, `@componentes/*`
 - **`flex-basis: 100%` sobre un `<img>` lo estira**, no sólo lo empuja de línea.
   Para forzar un salto en una fila flex, el `flex-basis` va en un contenedor y
   la imagen conserva su ancho dentro.
+- **Una captura de Chrome muy alta miente sobre el ancho.** Un
+  `--window-size=390,5200` para ver toda la página de una vez recortaba el
+  texto por la derecha en cada sección: parecía desbordamiento horizontal y no
+  lo había. Para comprobar el ancho de verdad, una sonda del mismo origen
+  dentro de `dist/` que meta la página en un `<iframe>` de 390 px y lea
+  `documentElement.scrollWidth` — que además permite pulsar botones y leer
+  estilos calculados, cosa que una captura no. Con altura normal (390x844) la
+  captura vuelve a ser fiable.
 - **npm 11 bloquea los scripts de instalación.** `package.json` declara
   `allowScripts` para `esbuild` y `fsevents`; sin eso `npm ci` avisa en CI.
 
@@ -153,6 +184,113 @@ iPhone real. Decisiones que conviene no deshacer:
 - **Pendiente**: en 04 y 05 la maqueta dibujada aún se arrastra en horizontal
   dentro de su marco. Con el texto arriba ya no es lo primero que estorba, pero
   la tabla sigue sin caber en una pantalla de teléfono.
+
+## kevdevstores (web comercial)
+
+`/kevdevstores` es la página que vende el producto propio: la plataforma de
+`~/Dev/Personal/kevdevstores` (bot de WhatsApp + tienda + panel, multi-marca).
+Implementa `KevDev Stores - Web comercial.dc.html` del mismo proyecto de diseño
+que el portafolio.
+
+**`kevdevstores` es el nombre definitivo**, en minúscula y una sola palabra.
+El `NOMBRE.md` de aquel repo lo daba por provisional; ya no lo es.
+
+Es independiente del portafolio —otra navegación, otro cierre, otro pie— pero
+comparte layout, tokens, fuentes, build y despliegue. Se llega desde dos
+sitios, y sólo desde ahí:
+
+- la fila **06** de "Proyectos", que en vez de abrir el modal navega;
+- la **primera** entrada de "¿Qué necesitas construir?" de la portada.
+
+El pie de la página comercial lleva el único enlace de vuelta al portafolio.
+
+### Decisiones que conviene no deshacer
+
+- **Marcos propios, no los del modal.** `kevdevstores/MarcoNavegador.astro` no
+  reutiliza `modal/MaquetaNavegador.astro`: aquél está hecho para el modal
+  —ancho máximo de 660 px, mínimo de 520 px en móvil, aviso "en vivo" fijo— y
+  aquí hacen falta tres variantes sin ninguna de esas restricciones.
+- **El ancho de cada maqueta lo fija un envoltorio del componente padre**, no
+  una clase pasada al marco. Ver la trampa de los límites de componente: pasar
+  `class` a un componente hijo no funciona, y el fallo es silencioso.
+- **Botonera y vistas se emparejan por el atributo `grupo`**, no por anidación:
+  en el diseño las pestañas cierran la columna de texto y el marco está al
+  fondo de la tarjeta, lejos en el marcado.
+- **Las tres vistas de cada grupo se renderizan en el servidor y se ocultan con
+  `hidden`**, igual que los proyectos del portafolio: sin JavaScript se ve la
+  primera, que es contenido real, en vez de un hueco.
+- **El corte a móvil es 860 px** (el del diseño), no los 640 px del portafolio:
+  por debajo, cuatro enlaces más el botón no caben junto a la marca.
+
+### Las capturas
+
+`src/assets/kevdevstores/` tiene las **siete capturas reales**, todas del
+sistema de Kelly funcionando (es el cliente cero del producto). Salen de
+`~/Pictures/Screenshots/Imagenes kevdevstore`.
+
+| Archivo | Tamaño | Qué muestra |
+|---|---|---|
+| `tienda-inicio.png` | 1648x871 | portada de la tienda |
+| `tienda-catalogo.png` | 1648x871 | rejilla de la colección |
+| `tienda-carrito.png` | 1648x871 | carrito y resumen del pedido |
+| `panel-inventario.png` | 1662x871 | panel → inventario |
+| `panel-despachos.png` | 1662x871 | panel → despachos |
+| `bot-catalogo.png` | 1206x2622 | el bot mostrando tallas y colores |
+| `bot-pago.png` | 1206x2622 | el bot apartando y pidiendo el pago |
+
+Van en `capturasKevdev.ts` y no en `capturas.ts` a propósito: aquél está
+restringido a **páginas públicas de clientes**, y éstas son de un backoffice.
+
+**Las capturas van redactadas: no las regeneres desde el original.**
+
+Dos traían datos de terceros y se sustituyeron por valores genéricos, dibujando
+texto nuevo encima con Chrome (`herramientas/` no las guarda; el procedimiento
+está aquí). Los archivos del repo son **los redactados**; los originales sin
+tocar siguen en `~/Pictures/Screenshots/Imagenes kevdevstore`.
+
+| Imagen | Antes | Ahora |
+|---|---|---|
+| `bot-pago.png` | Nequi `301 626 9780` (Sandra Torres) | `300 000 0000` (Tu Negocio) |
+| `panel-despachos.png` | nombres, `Cra 4a este 24 41`, `310 332 5067` | Ana M. / Carlos R. / Diego S., `Calle 00 # 00-00`, `300 000 0000` |
+
+El de despachos era dato sembrado (misma dirección y mismo teléfono en las ocho
+filas, y el teléfono era el propio de Kevin); el Nequi de `bot-pago.png` no lo
+era. Se normalizaron los dos.
+
+**Cómo se hizo, por si hay que repetirlo.** No hay PIL ni ImageMagick: se monta
+un HTML con la imagen a tamaño real y `<div>` de fondo del color muestreado
+encima de cada texto, con el reemplazo dibujado dentro, y se recaptura con
+Chrome a las dimensiones exactas. Las tres cosas que hay que acertar:
+
+- **Coordenadas**: escanear los píxeles con un `<canvas>` para encontrar las
+  bandas de tinta, no estimarlas a ojo — las estimaciones salieron desviadas.
+- **Color**: muestrear del propio original (el globo de WhatsApp es `#feffff`,
+  no blanco puro; el verde del enlace es `#1b8755`).
+- **Tipografía**: calibrar el tamaño midiendo el ancho del texto real y
+  comparando por diferencia de píxeles. Salió Helvetica 54px para el globo y
+  12/11/10,5px para la tabla. **`-apple-system` no sirve**: en Chrome headless
+  cae a una serif. Y el teléfono de la tabla no es monoespaciada, es la misma
+  sans con `letter-spacing`.
+
+### Reglas de precio
+
+Los planes forman una escalera: la mensualidad sube con lo que incluye.
+
+| Plan | Implementación | Mensualidad |
+|---|---|---|
+| Vitrina | $8.900.000 | $490.000 |
+| Bot | $8.900.000 | $690.000 |
+| Completo *(recomendado)* | $14.900.000 | $790.000 |
+| Completo + Marca | $22.000.000 | $1.200.000 |
+
+**Cambiar de plan cobra una implementación completa otra vez ($8.900.000)** y
+la mensualidad pasa a la del plan nuevo. No hay descuento por reutilizar lo ya
+montado: por eso a quien vaya a querer los dos canales le sale mejor empezar
+por Completo (8,9 + 8,9 = 17,8 contra 14,9). La nota bajo los planes lo dice.
+
+El `.dc.html` de origen traía otras cifras y una nota que afirmaba lo
+contrario ("pasar de un canal a los dos cuesta $3.000.000 más, porque reutiliza
+todo lo que ya está montado"). **Manda lo de esta tabla**, no el diseño.
 
 ## Despliegue
 
@@ -189,6 +327,7 @@ vivo". Los dos últimos siguen siendo categorías heredadas del diseño de parti
 | 03 | DomiCity — sitio web corporativo | sí | domicity.com.co |
 | 04 | Integraciones de sistemas empresariales | no, es una categoría | — |
 | 05 | Infraestructura y despliegue en la nube | no, es una categoría | — |
+| 06 | kevdevstores — producto propio | sí | `/kevdevstores` (página interna) |
 
 Kelly va partido en dos entradas a propósito: la tienda y el sistema que la
 atiende demuestran cosas distintas, y juntas hacían una ficha demasiado densa.
@@ -216,6 +355,13 @@ el centro, no desde la esquina.
 
 ## Pendiente
 
+- **La tarjeta Open Graph de `/kevdevstores` es la del portafolio.** `Base.astro`
+  sirve el mismo `public/og.png` en las dos páginas, así que al compartir el
+  enlace de venta por WhatsApp sale la tarjeta de Kevin Guerrero, no la del
+  producto. Hace falta un segundo PNG y una prop `imagenOg` en el layout.
+- **`hola@kevdevstores.com` no existe.** El diseño lo usaba; la página sirve
+  el correo real de `sitio.ts` mientras tanto. Cuando se registre el dominio,
+  es una línea en `kevdevstores.contacto.correo`.
 - **El agente conversacional de DomiCity está en desarrollo.** Cuando salga a
   producción, se le puede dar entrada propia o ampliar la de DomiCity.
 - **04 y 05 siguen siendo categorías.** Ahora que 01 y 02 son casos reales, el
