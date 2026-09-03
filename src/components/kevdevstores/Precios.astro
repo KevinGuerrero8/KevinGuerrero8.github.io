@@ -46,6 +46,33 @@ const { precios } = kevdevstores;
     </ul>
 
     <p class="precios__nota" data-revelar>{precios.nota}</p>
+
+    <article class="marketing" data-revelar>
+      <p class="marketing__etiqueta">{precios.marketing.etiqueta}</p>
+      <h3 class="marketing__titulo">{precios.marketing.titulo}</h3>
+
+      <div class="marketing__rejilla">
+        {
+          precios.marketing.bloques.map((bloque) => (
+            <div>
+              <p class="marketing__subtitulo">{bloque.titulo}</p>
+              <ul class="marketing__puntos">
+                {bloque.puntos.map((punto) => (
+                  <li>
+                    <span class="marketing__vineta" aria-hidden="true">
+                      ·
+                    </span>
+                    <span>{punto}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+
+      <p class="marketing__nota">{precios.marketing.nota}</p>
+    </article>
   </div>
 </section>
 
@@ -212,5 +239,88 @@ const { precios } = kevdevstores;
     font-size: 15px;
     line-height: 1.65;
     color: var(--tinta-suave);
+  }
+
+  /*
+   * El plan con marketing no cabe en su tarjeta: la implementación y la
+   * mensualidad incluyen cosas que ninguno de los otros tres tiene. Va como
+   * panel aparte bajo los planes, y no en la sección de cobertura, que
+   * describe lo que trae el producto en cualquiera de sus planes.
+   */
+  .marketing {
+    margin-top: clamp(24px, 4vh, 40px);
+    background: var(--fondo);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-xl);
+    padding: clamp(22px, 2.6vw, 34px);
+  }
+
+  .marketing__etiqueta {
+    font-family: var(--fuente-etiqueta);
+    font-size: 12px;
+    letter-spacing: 0.16em;
+    color: var(--acento);
+    margin-bottom: 16px;
+  }
+
+  .marketing__titulo {
+    font-size: clamp(20px, 2.2vw, 28px);
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    line-height: 1.15;
+  }
+
+  .marketing__rejilla {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(24px, 3vw, 48px);
+    margin-top: clamp(20px, 3vh, 30px);
+    align-items: start;
+  }
+
+  .marketing__subtitulo {
+    font-family: var(--fuente-etiqueta);
+    font-size: 13px;
+    color: var(--tinta-etiqueta);
+    margin-bottom: 6px;
+  }
+
+  .marketing__puntos {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .marketing__puntos li {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 12px;
+    padding: 13px 0;
+    border-top: 1px solid var(--borde);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--tinta-media);
+  }
+
+  .marketing__puntos li:last-child {
+    border-bottom: 1px solid var(--borde);
+  }
+
+  .marketing__vineta {
+    color: var(--acento);
+  }
+
+  .marketing__nota {
+    margin-top: clamp(18px, 2.5vh, 26px);
+    max-width: 76ch;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--tinta-suave);
+  }
+
+  @media (max-width: 860px) {
+    .marketing__rejilla {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

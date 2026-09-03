@@ -209,14 +209,45 @@ export const kevdevstores = {
         destacado: true,
       },
       {
-        nombre: 'Completo + Marca',
+        nombre: 'Completo + Marketing',
         resumen:
-          'Completo, más diseño visual a la medida de tu marca (logo, colores, tipografía, portada).',
-        implementacion: '$22.000.000',
-        mensualidad: '$1.200.000',
+          'Completo, más la creación de tu marca y el contenido semanal para Instagram y TikTok.',
+        implementacion: '$18.000.000',
+        mensualidad: '$2.300.000',
         destacado: false,
       },
     ],
+    /*
+     * El plan con marketing necesita explicarse aparte: no cabe en la tarjeta
+     * y no pertenece a la sección de cobertura, que describe lo que trae el
+     * producto en cualquiera de sus planes.
+     */
+    marketing: {
+      etiqueta: 'COMPLETO + MARKETING',
+      titulo: 'Qué añade el plan con marketing',
+      bloques: [
+        {
+          titulo: 'En la implementación',
+          puntos: [
+            'Creación de marca completa: definición de colores, logotipo y diseños',
+            'Manual de marca',
+            'Material POP',
+            'Mockups de marca',
+          ],
+        },
+        {
+          titulo: 'En la mensualidad',
+          puntos: [
+            'Creación de contenido semanal, enfocado en los objetivos que se definan para la marca',
+            'De 3 a 5 publicaciones por semana',
+            'De 5 a 7 historias por semana',
+            'Para Instagram y TikTok',
+          ],
+        },
+      ],
+      nota: 'No incluye el valor de la pauta: esa inversión la define y la paga el cliente aparte.',
+    },
+
     nota: 'Vitrina y Bot cuestan igual porque los dos incluyen el sistema de control completo: inventario, pedidos, pagos y despachos. Lo único que cambia es por dónde entra la venta. Sumar el otro canal más adelante cuesta una implementación completa de $8.900.000, y la mensualidad pasa a ser la del plan nuevo: si sabes que vas a querer los dos, sale mejor empezar por Completo.',
   },
 
