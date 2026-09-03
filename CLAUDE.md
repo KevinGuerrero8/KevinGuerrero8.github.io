@@ -281,7 +281,17 @@ Los planes forman una escalera: la mensualidad sube con lo que incluye.
 | Vitrina | $8.900.000 | $490.000 |
 | Bot | $8.900.000 | $690.000 |
 | Completo *(recomendado)* | $14.900.000 | $790.000 |
-| Completo + Marca | $22.000.000 | $1.200.000 |
+| Completo + Marketing | $18.000.000 | $2.300.000 |
+
+**Completo + Marketing no es sólo diseño.** Es el único plan que vende un
+servicio continuo además del software, así que no cabe en su tarjeta y se
+explica en un panel aparte bajo los planes (`precios.marketing`), no en la
+sección de cobertura —que describe lo que trae el producto en cualquiera de
+sus planes—. La implementación añade la creación de marca (colores, logotipo,
+diseños), manual de marca, material POP y mockups; la mensualidad añade de 3 a
+5 publicaciones y de 5 a 7 historias por semana para Instagram y TikTok.
+**La pauta no está incluida**: la define y la paga el cliente aparte, y eso
+tiene que seguir dicho en la página.
 
 **Cambiar de plan cobra una implementación completa otra vez ($8.900.000)** y
 la mensualidad pasa a la del plan nuevo. No hay descuento por reutilizar lo ya
